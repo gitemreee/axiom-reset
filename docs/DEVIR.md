@@ -38,6 +38,17 @@ Son güncelleme: 29 Kas 2026.
 5. Yolculuk yalnız açık onayla başlar (prototipteki gizli başlatma kaldırıldı).
 6. Prototipte bulunan 10 doğrulanmış sorun ve çözümleri: `URUN-KARARLARI.md` tablosu.
 
+## Bağlantılar (doğrulandı)
+
+- GitHub (özel): https://github.com/gitemreee/axiom-reset — main @ ilk commit itildi
+- Netlify taslak önizleme: https://6b0c90138485f74efe7deb18--axiom-reset.netlify.app
+  (üretim DEĞİL; üretim deploy'u değişmedi: 6aea517d613e8a3d6a005146)
+- AXI referans görselleri: assets/ref/ (Higgsfield, 1.5 kredi harcandı)
+- Bilinen ortam sorunu: bu derin klasör yolunda esbuild MAX_PATH'e takılır;
+  build/test için ESBUILD_BINARY_PATH'i kısa yollu bir esbuild kopyasına
+  yönlendir (0.21.5 vitest için, 0.25.12 vite build için) ya da depoyu kısa
+  bir yola klonla — GitHub'dan taze klonda sorun yok.
+
 ## Durum / yapılacaklar
 
 - [x] Araştırma (BetterMe UX, davranış bilimi, canlı site, prototip incelemesi)

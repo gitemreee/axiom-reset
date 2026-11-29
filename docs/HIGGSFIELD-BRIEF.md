@@ -35,7 +35,10 @@ varlık sayılmaz — seçilen çıktılar `assets/` altına indirilip depoda tu
    dosyasına üretim tarihi + araç + lisans notu yazılır.
 4. Toplam bütçe hedefi: ≤150 kredi. Aşım gerekiyorsa kullanıcıya sorulur.
 
-## Henüz yapılmadı
+## Durum
 
-- [ ] Üretimler çalıştırılmadı (önce çekirdek akış kodu; görseller ikinci dalga)
+- [x] #1 AXI referans levhası üretildi (29 Kas 2026, gpt_image_2_6, 2 varyant,
+  1.5 kredi) → `assets/ref/axi-reference-a.png` ve `-b.png`. Yön onaylanırsa
+  bu görseller stil referansı olarak 2–7 numaralı varlıklara taşınır.
+- [ ] 2–7 numaralı atmosfer videoları üretilmedi (yön onayı bekliyor)
 - [ ] Ticari kullanım koşulları çıktı bazında işaretlenecek

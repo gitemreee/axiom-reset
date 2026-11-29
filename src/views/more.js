@@ -1,0 +1,196 @@
+/**
+ * Daha — modül menüsü + veri yönetimi (yedekle / içe aktar önizlemeli / sil) + ayarlar.
+ * İçe aktarma kullanıcı onayı olmadan hiçbir şeyi değiştirmez (önizleme + açık onay).
+ */
+import { el, btn, icon, toast } from '../ui/dom.js';
+import { makeScene, buildTopbar } from '../app/app.js';
+import { store } from '../app/store.js';
+import { exportEnvelope, parseImportFile } from '../state/storage.js';
+import { detectAndMigrate, describeImport } from '../state/migrate.js';
+import { localDay } from '../logic/journey.js';
+import { DISCLAIMERS } from '../content/strings.js';
+
+export function moreView({ app, navigate }) {
+  const { scene, body } = makeScene({ light: true, nav: true, activePath: '/daha' });
+  const { bar } = buildTopbar({ light: true });
+  scene.prepend(bar);
+  app.append(scene);
+
+  const stack = el('div', 'stack');
+  body.append(stack);
+
+  stack.append(el('h1', '', 'Daha fazlası'));
+  stack.firstChild.style.fontSize = 'clamp(26px,6vw,34px)';
+
+  const list = el('div', 'choice-list');
+  const items = [
+    ['Hayat Oyunu', 'Altı bileşen, sibernetik döngü, görevler', 'spark', '/oyun'],
+    ['Bilinç & Mekân', 'Dokuz bakış açısı ve Bagua düzenlemeleri', 'layers', '/alan'],
+    ['90 Günlük Yolculuk', 'Takvim, haftalık rota, bekleme listesi', 'map', '/yolculuk'],
+    ['Verilerim', 'Yedekle, taşı, içe aktar, sil', 'data', '/veri']
+  ];
+  for (const [title, small, ic, path] of items) {
+    const c = btn('choice', '', () => navigate(path));
+    const g = el('span', 'glyph'); g.append(icon(ic));
+    const t = el('span', '', title);
+    t.append(el('small', '', small));
+    c.append(g, t);
+    list.append(c);
+  }
+  stack.append(list);
+
+  /* ayarlar */
+  const set = el('article', 'card');
+  set.append(el('h3', '', 'Ayarlar'));
+  const fxRow = el('label', 'row between');
+  fxRow.style.marginTop = '12px';
+  fxRow.append(el('span', 'small', 'Dekoratif hareketleri durdur'));
+  const fx = el('input'); fx.type = 'checkbox';
+  fx.checked = !!store.ui.reducedFx;
+  fx.style.cssText = 'width:22px;height:22px;accent-color:var(--violet)';
+  fx.addEventListener('change', () => {
+    store.setUi({ reducedFx: fx.checked });
+    if (fx.checked) document.body.dataset.noFx = '1';
+    else delete document.body.dataset.noFx;
+  });
+  fxRow.append(fx);
+  set.append(fxRow, el('p', 'small muted', DISCLAIMERS.general));
+  set.lastChild.style.marginTop = '12px';
+  stack.append(set);
+
+  return null;
+}
+
+export function dataView({ app, navigate }) {
+  const { scene, body } = makeScene({ light: true, nav: true, activePath: '/veri' });
+  const { bar } = buildTopbar({ light: true });
+  scene.prepend(bar);
+  app.append(scene);
+
+  const stack = el('div', 'stack');
+  body.append(stack);
+  stack.append(el('h1', '', 'Verilerim'));
+  stack.firstChild.style.fontSize = 'clamp(26px,6vw,34px)';
+  stack.append(el('p', 'small muted', DISCLAIMERS.data));
+
+  /* Yedekle */
+  const exCard = el('article', 'card');
+  exCard.append(el('h3', '', 'Yedekle'),
+    el('p', 'small muted', 'Tüm verilerini tek JSON dosyası olarak indir. Eski AXIOM yedeklerin de içinde korunur.'));
+  const exB = btn('btn', 'JSON yedeği indir', () => {
+    store.flush();
+    const env = exportEnvelope(store.state);
+    const blob = new Blob([JSON.stringify(env, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `axiom-reset-yedek-${localDay()}.json`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    toast('Yedek indirildi.');
+  });
+  exB.style.marginTop = '12px';
+  exCard.append(exB);
+  stack.append(exCard);
+
+  /* İçe aktar */
+  const imCard = el('article', 'card');
+  imCard.append(el('h3', '', 'İçe aktar / Eski kayıtlarımı taşı'),
+    el('p', 'small muted', 'Yeni yedek (v2), eski birleşik yedek (v1) ve eski AXIOM dışa aktarımı desteklenir. Hiçbir şey sen onaylamadan değişmez.'));
+  const file = el('input');
+  file.type = 'file'; file.accept = 'application/json,.json';
+  file.style.marginTop = '12px';
+  const preview = el('div', 'card dim');
+  preview.hidden = true;
+  imCard.append(file, preview);
+  stack.append(imCard);
+
+  let candidate = null;
+  file.addEventListener('change', async () => {
+    const f = file.files?.[0];
+    if (!f) return;
+    try {
+      if (f.size > 3 * 1024 * 1024) throw new Error('Dosya 3MB sınırını aşıyor.');
+      const text = await f.text();
+      const raw = parseImportFile(text);
+      candidate = detectAndMigrate(raw);
+      const d = describeImport(candidate);
+      preview.hidden = false;
+      preview.replaceChildren(
+        el('div', 'eyebrow', 'ÖNİZLEME — HENÜZ HİÇBİR ŞEY DEĞİŞMEDİ'),
+        el('p', 'small', `Yön: ${d.goalExcerpt || '—'}`),
+        el('p', 'small', `Günlük kayıt: ${d.logCount} · Değerlendirme: ${d.hasAssessment ? 'var' : 'yok'}` +
+          (d.newestLogDate ? ` · En yeni kayıt: ${d.newestLogDate}` : '')));
+      if (d.missingFields?.length) {
+        preview.append(el('p', 'small', 'Taşınamayan alanlar: ' + d.missingFields.join(', ') + ' — eski yedek bu alanları içermiyordu; ham yedek yine de saklanır.'));
+      }
+      const todayHasWork = (() => {
+        const log = store.state.axiom.logs[localDay()];
+        return log && (log.core || log.note);
+      })();
+      if (todayHasWork) {
+        preview.append(el('p', 'small', 'Dikkat: bugünkü taze kayıtların var. İçe aktarma bugünün işaretlerini yedektekiyle birleştirir; daha yeni olan korunur.'));
+      }
+      const row = el('div', 'row');
+      row.style.marginTop = '10px';
+      row.append(
+        btn('btn sage small-btn', 'Onayla ve içe aktar', applyImport),
+        btn('btn quiet', 'Vazgeç', () => { candidate = null; preview.hidden = true; file.value = ''; }));
+      preview.append(row);
+    } catch (e) {
+      candidate = null;
+      preview.hidden = false;
+      preview.replaceChildren(el('p', 'small', 'Dosya okunamadı: ' + (e?.message || 'geçersiz JSON') + ' — mevcut verin olduğu gibi duruyor.'));
+      file.value = '';
+    }
+  });
+
+  function applyImport() {
+    if (!candidate) return;
+    // Bugünün taze işaretlerini koru (FIX #8): birleştir, daha yeni olan kazanır
+    const today = localDay();
+    const current = store.state.axiom.logs[today];
+    if (current) {
+      const incoming = candidate.axiom.logs[today] || {};
+      candidate.axiom.logs[today] = { ...incoming, ...Object.fromEntries(Object.entries(current).filter(([, v]) => v)) };
+    }
+    store.replace(candidate);
+    candidate = null;
+    preview.hidden = true;
+    file.value = '';
+    toast('İçe aktarma tamam. Hoş geldin.');
+    navigate('/bugun');
+  }
+
+  /* Sil */
+  const delCard = el('article', 'card');
+  delCard.style.borderColor = '#e0b9b9';
+  delCard.append(el('h3', '', 'Verilerimi sil'),
+    el('p', 'small muted', 'Bu cihazdaki tüm AXIOM × RESET verisi silinir. Geri alınamaz — önce yedek almayı düşün.'));
+  const delB = btn('btn ghost small-btn', 'Tümünü sil…', () => {
+    const dlg = el('dialog');
+    dlg.append(el('h2', '', 'Emin misin?'),
+      el('p', 'muted', 'Tüm kayıtlar bu cihazdan silinecek ve geri alınamayacak.'));
+    const row = el('div', 'row');
+    row.append(
+      btn('btn', 'Vazgeç', () => dlg.close()),
+      btn('btn ghost small-btn', 'Evet, sil', () => {
+        try {
+          for (const k of Object.keys(localStorage)) {
+            if (k.startsWith('axiom.') || k.startsWith('yeniden.')) localStorage.removeItem(k);
+          }
+        } catch { /* engellenmişse sessiz */ }
+        dlg.close();
+        location.hash = '/';
+        location.reload();
+      }));
+    dlg.append(row);
+    document.body.append(dlg);
+    dlg.showModal();
+    dlg.addEventListener('close', () => dlg.remove());
+  });
+  delB.style.marginTop = '12px';
+  delCard.append(delB);
+  stack.append(delCard);
+
+  return null;
+}

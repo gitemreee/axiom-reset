@@ -1,0 +1,21 @@
+{
+  "name": "axiom-reset-studio",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "AXIOM × RESET — Önce alan aç. Kendi yönünü seç. Küçük bir adımla yeniden başla.",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "build:single": "vite build --mode single",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "devDependencies": {
+    "vite": "^6.0.0",
+    "vite-plugin-singlefile": "^2.0.3",
+    "vitest": "^2.1.8",
+    "jsdom": "^25.0.1"
+  }
+}

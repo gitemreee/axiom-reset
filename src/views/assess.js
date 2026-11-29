@@ -10,6 +10,7 @@ import { store } from '../app/store.js';
 import { AXI_QUESTIONS, AXI_SECTIONS, AXI_PROFILES, assessmentComplete } from '../logic/questions.js';
 import { assess } from '../logic/derive.js';
 import { crisisMatch } from '../logic/crisis.js';
+import { localDay } from '../logic/journey.js';
 import { DISCLAIMERS, AXI_TAG } from '../content/strings.js';
 import { createBrainScene } from '../ui/neuro.js';
 
@@ -324,6 +325,8 @@ export function assessView({ app, navigate, threads }) {
       s.axiom.assessment = result;
       s.axiom.draftAnswers = {};
       s.axiom.quizIndex = 0;
+      // Plan oluşturulunca 90 günlük saat açıkça burada başlar (Sıfır Noktası = bugün)
+      if (!s.axiom.start) s.axiom.start = localDay();
       if (!s.axiom.goal && typeof draft.c2 === 'string' && draft.c2.trim() && !crisisMatch(draft.c2)) {
         s.axiom.goal = draft.c2.trim();
       }

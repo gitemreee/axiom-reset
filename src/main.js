@@ -14,6 +14,7 @@ import { journeyView } from './views/journey.js';
 import { moreView, dataView } from './views/more.js';
 import { planView } from './views/plan.js';
 import { axiCoachView } from './views/axicoach.js';
+import { reduceView } from './views/reduce.js';
 
 registerRoute('/', store.ui.onboarded ? todayView : onboardingView);
 registerRoute('/hosgeldin', onboardingView);
@@ -28,6 +29,7 @@ registerRoute('/daha', moreView);
 registerRoute('/veri', dataView);
 registerRoute('/plan', planView);
 registerRoute('/axi', axiCoachView);
+registerRoute('/azalt', reduceView);
 
 boot(store.ui.onboarded ? '/bugun' : '/');
 

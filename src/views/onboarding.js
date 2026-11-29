@@ -65,7 +65,7 @@ export function onboardingView({ app, navigate, threads }) {
         c.classList.add('picked');
         c.setAttribute('aria-pressed', 'true');
         need = n;
-        threads.setMode(n.scene);
+        threads?.setMode(n.scene);
         setTimeout(stepReact, 260); // mikro onay → otomatik ilerleme
       });
       const g = el('span', 'glyph'); g.append(icon(n.glyph));
@@ -81,7 +81,7 @@ export function onboardingView({ app, navigate, threads }) {
   function stepReact() {
     setProgress(3);
     axi.set('point', { revertMs: 600 });
-    setTimeout(() => threads.setMode(need.sceneAfter), 900);
+    setTimeout(() => threads?.setMode(need.sceneAfter), 900);
     const speech = axiSpeech(need.axi, { tag: AXI_TAG });
     const q = el('h2', '', 'Senin için başarı ne olurdu?');
     q.style.marginTop = '10px';
@@ -167,7 +167,7 @@ export function onboardingView({ app, navigate, threads }) {
 
     if (completed) {
       axi.set('celebrate', { revertMs: 1100 });
-      threads.setMode(need.key === 'baslangic' ? 'path' : 'rhythm');
+      threads?.setMode(need.key === 'baslangic' ? 'path' : 'rhythm');
     }
     const big = el('h1', '', completed ? AFTER_ACTION.done : 'Kartına eklendi.');
     big.style.fontSize = 'clamp(28px,7vw,40px)';

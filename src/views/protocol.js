@@ -116,7 +116,7 @@ function renderDay({ app, navigate, threads }) {
     /* Anti-vizyon ↔ vizyon günlerinde bağ sahnesi */
     if ([4, 5, 7, 8, 14].includes(viewing)) {
       const bondWrap = el('div', 'canvas-wrap');
-      bondWrap.style.cssText = 'height:clamp(160px,30vw,220px);margin:4px 0';
+      bondWrap.style.cssText = 'height:clamp(160px,30vw,220px);margin:4px 0;background:#17132a;border-radius:18px;overflow:hidden';
       const bondCv = el('canvas');
       bondCv.setAttribute('role', 'img');
       bondCv.setAttribute('aria-label', 'İki silüet arasında ışıklı bir bağ: bugünkü sen ve olmayı denediğin sen. Sembolik görsel.');

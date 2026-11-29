@@ -1,12 +1,10 @@
-/** Uygulama kabuğu: sahne yönetimi, üst bar, alt gezinme, hash router. */
-import { el, btn, append, icon } from '../ui/dom.js';
-import { createThreadScene } from '../ui/threads.js';
+/** Uygulama kabuğu: açık premium tema, hash router, alt gezinme, AXI balonu. */
+import { el, btn, icon } from '../ui/dom.js';
+import { mountAxiBubble } from '../ui/axibubble.js';
 import { store } from './store.js';
 
 const routes = new Map();
 let currentCleanup = null;
-let threads = null;
-let canvas = null;
 
 export function registerRoute(path, view) { routes.set(path, view); }
 
@@ -15,14 +13,15 @@ export function navigate(path) {
   else renderRoute();
 }
 
-export function getThreads() { return threads; }
+/** Eski görünümler threads bekleyebilir; artık global sahne canvas'ı yok. */
+export function getThreads() { return null; }
 
 function navItems() {
   return [
     { path: '/bugun', label: 'Bugün', ic: 'sun' },
     { path: '/plan', label: 'Plan', ic: 'map' },
     { path: '/protokol', label: '21 Gün', ic: 'spark' },
-    { path: '/axi', label: 'AXI', ic: 'heart' },
+    { path: '/azalt', label: 'Azalt', ic: 'wind' },
     { path: '/daha', label: 'Daha', ic: 'layers' }
   ];
 }
@@ -33,7 +32,8 @@ function buildNav(activePath) {
   for (const it of navItems()) {
     const b = btn('', '', () => navigate(it.path));
     b.append(icon(it.ic), el('span', '', it.label));
-    if (activePath === it.path || (it.path === '/daha' && ['/oyun', '/alan', '/yolculuk', '/veri', '/kesif', '/nefes'].includes(activePath))) {
+    if (activePath === it.path ||
+      (it.path === '/daha' && ['/oyun', '/alan', '/yolculuk', '/veri', '/kesif', '/nefes', '/axi'].includes(activePath))) {
       b.setAttribute('aria-current', 'page');
     }
     nav.append(b);
@@ -41,7 +41,7 @@ function buildNav(activePath) {
   return nav;
 }
 
-export function buildTopbar({ light = false } = {}) {
+export function buildTopbar() {
   const bar = el('header', 'topbar');
   const brand = btn('brand', '', () => navigate('/bugun'), { 'aria-label': 'AXIOM ana sayfa' });
   brand.append(el('span', 'mark'), document.createTextNode('AXIOM'));
@@ -50,20 +50,13 @@ export function buildTopbar({ light = false } = {}) {
   return { bar, actions };
 }
 
-/**
- * Sahne kur: { light, mode, nav, wide } — görünümler scene-body'ye render eder.
- */
-export function makeScene({ light = false, mode = null, nav = true, wide = false, activePath = '' } = {}) {
-  const scene = el('div', 'scene' + (light ? ' light' : ''));
+/** Sahne kur — tema her zaman açık; mode parametresi geriye dönük yok sayılır. */
+export function makeScene({ nav = true, wide = false, activePath = '', fab = true } = {}) {
+  const scene = el('div', 'scene light');
   const body = el('div', 'scene-body' + (wide ? ' wide' : ''));
   scene.append(body);
   if (nav) scene.append(buildNav(activePath));
-  if (canvas) {
-    // 'none' → süsleme yok: sade, profesyonel zemin (soru ekranları vb.)
-    canvas.style.opacity = light || mode === 'none' ? '0' : '1';
-    canvas.style.transition = 'opacity .4s';
-    if (mode && mode !== 'none' && threads) threads.setMode(mode);
-  }
+  if (fab && nav) mountAxiBubble(scene);
   return { scene, body };
 }
 
@@ -73,21 +66,13 @@ function renderRoute() {
   if (!view) return;
   if (typeof currentCleanup === 'function') { try { currentCleanup(); } catch { /* yoksay */ } }
   const app = document.getElementById('app');
-  // Eski sahneyi kaldır (canvas kalır)
-  for (const child of [...app.children]) {
-    if (child !== canvas) child.remove();
-  }
+  app.replaceChildren();
   store.rolloverIfNeeded();
-  currentCleanup = view({ app, navigate, threads, activePath: path }) || null;
+  currentCleanup = view({ app, navigate, threads: null, activePath: path }) || null;
   window.scrollTo({ top: 0, behavior: 'instant' });
 }
 
 export function boot(defaultPath) {
-  const app = document.getElementById('app');
-  canvas = el('canvas', 'scene-canvas');
-  canvas.setAttribute('aria-hidden', 'true');
-  app.append(canvas);
-  threads = createThreadScene(canvas, 'knot');
   if (store.ui.reducedFx) document.body.dataset.noFx = '1';
   window.addEventListener('hashchange', renderRoute);
   if (!location.hash) location.hash = defaultPath;

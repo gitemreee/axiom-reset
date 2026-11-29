@@ -1,6 +1,17 @@
 # Görsel Kimlik ve Hareket Sistemi
 
-## Yön: "Sessiz menekşe, açılan alan"
+## GÜNCEL YÖN (30 Kas 2026, kullanıcı referansıyla): "Açık premium soft UI"
+
+Uygulama teması AÇIK ve pastel: yumuşak lavanta-nane gradyan zemin, beyaz
+yumuşak gölgeli kartlar (radius 18-24, shadow #5d4ef510), ilerleme halkası,
+pastel ikon kutulu hızlı eylemler, haftalık aktivite çubukları, Sabah/Gün/Akşam
+zaman çizelgesi, Gün 1-90 şeridi. Koyu neon (DNA/beyin/nöro) görseller yalnızca
+KART İÇİ aksan ve plan belgesi/PDF görseli olarak yaşar. AXI sağ altta süzülen
+balon; tıklayınca açık temalı sohbet sayfası açılır. Aşağıdaki koyu sahne
+bölümleri artık yalnızca kart içi görseller ve Higgsfield istemleri için
+referanstır.
+
+## Eski yön (arşiv): "Sessiz menekşe, açılan alan"
 
 Mevcut mor aile korunur ama kart yığını estetiğinden çıkılır. İlke:
 **her sahne tek fikir anlatır; dekorasyon değil bilgi hareket eder.**

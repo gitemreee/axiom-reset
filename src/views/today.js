@@ -1,51 +1,29 @@
 /**
- * Bugün — günlük kart. Çekirdek eylem + akşam gözlemi = günün temeli.
- * Dönüşte yargısız karşılama; birincil metrik toplam pratik günü (azalmaz).
+ * Bugün — premium pano: selamlama, ilerleme halkası, gün şeridi (1–90),
+ * hızlı eylemler, haftalık aktivite ve Sabah/Gün/Akşam program zaman çizelgesi.
+ * Tüm içerik kişisel 90 günlük plandan beslenir.
  */
 import { el, btn, icon, toast, setInputValue } from '../ui/dom.js';
-import { createAxi } from '../ui/axi.js';
 import { makeScene, buildTopbar } from '../app/app.js';
 import { store } from '../app/store.js';
-import { localDay, axDay, phaseFor, countPracticeDays } from '../logic/journey.js';
-import { AXI_DAILY, RETURN_COPY, MENTOR_TOPICS, AXI_TAG, DISCLAIMERS } from '../content/strings.js';
+import { localDay, axDay, axDate, phaseFor, dayStatus, countPracticeDays } from '../logic/journey.js';
+import { RETURN_COPY } from '../content/strings.js';
 import { day21 } from '../content/protocol21.js';
 import { buildPlan90 } from '../logic/plan90.js';
-
-function rowDefs(plan, planDay) {
-  const todaySub = plan?.subtractions?.find(x => x.day === planDay)?.text;
-  return [
-    { key: 'morning', title: 'Sabah sinyali', descOf: (s) => s.axiom.goal ? `Yönün: ${s.axiom.goal}` : 'Güne tek bir niyetle bak.' },
-    { key: 'subtract', title: 'Günün eksiltmesi', descOf: (s) => todaySub || s.axiom.release || 'Bugün hangi yükü biraz azaltacaksın?' },
-    { key: 'core', title: 'Çekirdek eylem', core: true, descOf: (s) => coreText(s, plan) },
-    { key: 'care', title: plan ? 'Donanım dozu' : 'Kendine bakım', descOf: () => plan?.core?.donanim?.options?.length ? 'Birini seç: ' + plan.core.donanim.options.join(' / ') : 'Küçük bir iyilik: su, yürüyüş, mola.' },
-    { key: 'evening', title: 'Akşam gözlemi', core: true, descOf: () => 'Tek cümlelik gözleminle birlikte işaretlenir.' },
-    { key: 'evidence', title: 'Kanıt satırı', descOf: () => 'İsteğe bağlı, geçmiş zamanla: "Bugün … yapan biri oldum."' }
-  ];
-}
-
-function coreText(s, plan) {
-  if (plan?.core?.actionFull) return plan.core.actionFull;
-  const first = (s.fields.daily || '').split('\n').map(x => x.trim()).filter(Boolean)[0];
-  return first || 'Sana ait küçük bir eylem seç — 2 dakikalık hâli her zaman sayılır.';
-}
 
 function todayLog(s) {
   const d = localDay();
   return s.axiom.logs[d] || (s.axiom.logs[d] = {});
 }
 
-export function todayView({ app, navigate, threads }) {
-  const { scene, body } = makeScene({ light: true, nav: true, activePath: '/bugun' });
-  const { bar, actions } = buildTopbar({ light: true });
+const FLAGS = ['morning', 'subtract', 'core', 'care', 'evening', 'evidence'];
+
+export function todayView({ app, navigate }) {
+  const { scene, body } = makeScene({ nav: true, activePath: '/bugun' });
+  const { bar, actions } = buildTopbar();
   scene.prepend(bar);
   app.append(scene);
-
-  const away = store.daysAway();
-  store.markSeen();
-
-  const mentorBtn = btn('btn ghost small-btn', 'AXI', openMentor);
-  const dataBtn = btn('btn quiet', 'Veri', () => navigate('/veri'));
-  actions.append(mentorBtn, dataBtn);
+  actions.append(btn('btn quiet', 'Veri', () => navigate('/veri')));
 
   const s0 = store.state;
   let plan = null;
@@ -58,269 +36,294 @@ export function todayView({ app, navigate, threads }) {
       });
     }
   } catch { plan = null; }
-  const planDay = s0.axiom.start ? axDay(s0.axiom.start, localDay()) : 1;
-  const ROWS = rowDefs(plan, planDay);
+  const L = s0.axiom.assessment?.L || 21;
+  const planDay = s0.axiom.start ? Math.min(axDay(s0.axiom.start, localDay()), 90) : 0;
+
+  const away = store.daysAway();
+  store.markSeen();
+
   const stack = el('div', 'stack');
   body.append(stack);
 
+  /* Selamlama */
+  const greet = el('div', 'greet-row');
+  const gl = el('div');
+  const name = s0.axiom.name;
+  const hour = new Date().getHours();
+  const hello = hour < 6 ? 'İyi geceler' : hour < 12 ? 'Günaydın' : hour < 18 ? 'Merhaba' : 'İyi akşamlar';
+  gl.append(el('h1', '', `${hello}${name ? ', ' + name : ''} 👋`));
+  const phName = planDay
+    ? ({ bosalt: 'Boşalt', kodla: 'Kodla', sabitle: 'Sabitle', tamam: 'Tamamlandı', sifir: 'Sıfır noktası' }[phaseFor(planDay, L)] || '')
+    : '';
+  gl.append(el('div', 'sub', new Date().toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', weekday: 'long' }) +
+    (planDay ? ` · Gün ${planDay}/90 · ${phName}` : '')));
+  greet.append(gl);
+  stack.append(greet);
+
   /* Dönüş karşılaması */
-  if (away >= 1 && s0.ui !== undefined || away >= 1) {
-    const axi = createAxi({ size: 44 });
-    axi.set('welcome-back', { revertMs: 1200 });
-    const line = el('div', 'axi-line');
-    const msg = away === 1 ? RETURN_COPY.oneDay : away <= 7 ? RETURN_COPY.fewDays(away) : RETURN_COPY.long;
-    const pwrap = el('div');
-    pwrap.append(el('p', '', msg), el('div', 'axi-tag', RETURN_COPY.curious));
-    line.append(axi.root, pwrap);
+  if (away >= 1) {
+    const line = el('div', 'card dim');
+    line.append(el('p', 'small', away === 1 ? RETURN_COPY.oneDay : away <= 7 ? RETURN_COPY.fewDays(away) : RETURN_COPY.long));
     stack.append(line);
   }
 
-  /* Başlık + durum */
-  const head = el('div');
-  const date = new Date();
-  const dateStr = date.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', weekday: 'long' });
-  head.append(el('div', 'eyebrow', dateStr));
-  const h = el('h1', '', 'Bugün, küçük olan yeter.');
-  h.style.cssText = 'font-size:clamp(26px,6vw,34px);margin-top:8px';
-  head.append(h);
-  stack.append(head);
+  /* Plan yoksa CTA */
+  if (!plan) {
+    const c = el('article', 'card');
+    c.append(el('h3', '', '90 günlük planını oluştur'),
+      el('p', 'small muted', 'Kısa tanışma + 31 soru (~8 dk). AXI cevaplarından sana özel eylem planını çıkarır; gün gün burada takip edersin.'));
+    const b = btn('btn', 'Başla', () => navigate('/kesif'));
+    b.style.marginTop = '12px';
+    c.append(b);
+    stack.append(c);
+  }
 
-  /* AXI günlük rehber satırı */
-  const axiG = createAxi({ size: 40 });
-  const guide = el('div', 'axi-line');
-  const guideP = el('p');
-  const gw = el('div'); gw.append(guideP, el('div', 'axi-tag', AXI_TAG));
-  guide.append(axiG.root, gw);
-  stack.append(guide);
+  /* İlerleme halkası */
+  const ringCard = el('article', 'card ring-card');
+  stack.append(ringCard);
 
-  /* Protokol günü köprüsü */
+  /* Gün şeridi */
+  const strip = el('div', 'day-strip');
+  stack.append(strip);
+
+  /* Hızlı eylemler */
+  const tiles = el('div', 'tiles');
+  const tileDefs = [
+    ['Azalt', 'Stres, endişe, dağınıklık…', 'wind', '#e8f3ee', () => navigate('/azalt')],
+    ['21 Gün', 'Kendini değiştirme protokolü', 'spark', '#efeafc', () => navigate('/protokol')],
+    ['Planım', 'Belge + PDF çıktısı', 'map', '#fdf0e4', () => navigate('/plan')],
+    ['Yolculuk', '90 gün takvimi ve notlar', 'data', '#e9f0fb', () => navigate('/yolculuk')]
+  ];
+  for (const [t, sub, ic, bg, fn] of tileDefs) {
+    const tile = btn('tile', '', fn);
+    const icBox = el('span', 'ic'); icBox.style.setProperty('--t', bg); icBox.append(icon(ic));
+    const tx = el('span'); tx.append(el('strong', '', t), el('small', '', sub));
+    tile.append(icBox, tx);
+    tiles.append(tile);
+  }
+  stack.append(tiles);
+
+  /* Haftalık aktivite */
+  const weekCard = el('article', 'card');
+  weekCard.append(el('div', 'eyebrow', 'BU HAFTA'));
+  const weekWrap = el('div', 'week-bars');
+  weekCard.append(weekWrap);
+  stack.append(weekCard);
+
+  /* Program zaman çizelgesi */
+  const prog = el('article', 'card');
+  const progHead = el('div', 'card-head');
+  progHead.append(el('h2', '', 'Günün programı'), el('span', 'pill', '2 madde yeter'));
+  prog.append(progHead);
+  const tl = el('div', 'timeline');
+  prog.append(tl);
+  stack.append(prog);
+
+  /* Protokol köprüsü */
   const protoCard = el('div');
   stack.append(protoCard);
 
-  /* Günlük kart */
-  const card = el('article', 'card');
-  const cardHead = el('div', 'card-head');
-  cardHead.append(el('h2', '', 'Günlük kartın'), el('span', 'pill', 'Günün temeli: çekirdek + gözlem'));
-  card.append(cardHead);
-  const rowsWrap = el('div');
-  card.append(rowsWrap);
+  const todaySub = plan?.subtractions?.find(x => x.day === planDay)?.text
+    || plan?.subtractions?.[0]?.text || s0.axiom.release || '';
+  const coreFull = plan?.core?.actionFull || (s0.fields.daily || '').split('\n').filter(Boolean)[0] || 'Sana ait küçük bir eylem';
+  const coreMini = plan?.core?.actionMini || '2 dakikalık en küçük hali';
+  const donanim = plan?.core?.donanim?.options || [];
 
-  const noteField = el('div', 'field');
-  noteField.style.marginTop = '14px';
-  const noteLabel = el('label', '', 'Akşam gözlemi — bugün neyi fark ettin?');
-  noteLabel.setAttribute('for', 'dailyNote');
+  function cardRow(parent, key, tag, req, title, desc, minutes, extra) {
+    const log = todayLog(store.state);
+    const row = el('div', 'tl-card');
+    row.dataset.done = !!log[key];
+    const check = btn('daily-check', '✓', () => toggle(key), {
+      'aria-pressed': String(!!log[key]),
+      'aria-label': title + (log[key] ? ' — yapıldı' : '')
+    });
+    const grow = el('div', 'grow');
+    const tags = el('div', 'tags');
+    tags.append(el('span', 'tl-tag', tag));
+    if (minutes) tags.append(el('span', 'tl-tag', minutes + ' dk'));
+    if (req) tags.append(el('span', 'tl-tag req', 'Zorunlu'));
+    grow.append(tags, el('strong', '', title), el('small', '', desc));
+    if (extra) grow.append(extra);
+    row.append(check, grow);
+    parent.append(row);
+  }
+
   const note = el('textarea');
-  note.id = 'dailyNote'; note.rows = 2; note.maxLength = 2000;
-  note.placeholder = 'Bugün küçük de olsa yaptığım / fark ettiğim şey…';
-  noteField.append(noteLabel, note);
-  card.append(noteField);
-
-  const cardFoot = el('div', 'row between');
-  cardFoot.style.marginTop = '16px';
-  const totalLabel = el('span', 'small muted');
-  const completeB = btn('btn sage', 'Bugünü kaydet', completeDay);
-  cardFoot.append(totalLabel, completeB);
-  card.append(cardFoot);
-  stack.append(card);
-
-  /* Yolculuk özeti */
-  const journeyCard = el('article', 'card dim');
-  stack.append(journeyCard);
-
+  note.rows = 2; note.maxLength = 2000;
+  note.placeholder = 'Tek satır: bugün seni en çok yoran şey…';
+  note.style.marginTop = '8px';
   note.addEventListener('input', () => {
-    store.update((s) => {
-      const log = todayLog(s);
+    store.update((st) => {
+      const log = todayLog(st);
       log.note = note.value.slice(0, 2000);
       if (!log.note) log.evening = false;
     }, 'today-note');
   });
 
-  function renderRows() {
-    const s = store.state;
-    const log = todayLog(s);
-    rowsWrap.replaceChildren();
-    for (const row of ROWS) {
-      const r = el('div', 'daily-row');
-      r.dataset.done = !!log[row.key];
-      const check = btn('daily-check', '✓', () => toggle(row.key), {
-        'aria-pressed': String(!!log[row.key]),
-        'aria-label': row.title + (log[row.key] ? ' — yapıldı' : '')
-      });
-      const grow = el('div', 'grow');
-      const title = el('strong', '', row.title);
-      grow.append(title, el('small', '', row.descOf(s)));
-      if (row.key === 'core' && !log.core) {
-        const miniLabel = plan?.core?.actionMini
-          ? `2 dk hali yeter: ${plan.core.actionMini} — yaptım`
-          : '2 dakikalık sürümü yaptım';
-        const mini = btn('btn quiet', miniLabel, () => {
-          store.update((st) => { const l = todayLog(st); l.core = true; l.mini = true; }, 'today');
-          toast('Yaptın. Bu sayılır — küçük olan standart.');
-          refresh();
-        });
-        mini.style.cssText = 'padding:4px 0;min-height:0;font-size:13px;color:var(--violet-deep)';
-        grow.append(mini);
-      }
-      r.append(check, grow);
-      if (row.core) r.append(el('span', 'pill sage', 'temel'));
-      rowsWrap.append(r);
-    }
+  function renderTimeline() {
+    tl.replaceChildren();
+    const secM = el('div', 'tl-section'); secM.append(el('div', 'eyebrow', 'SABAH'));
+    tl.append(secM);
+    cardRow(tl, 'morning', 'Sinyal', false, 'Sabah Sinyali',
+      plan ? `Üç satır: yönün, seni durdurabilecek şey, B planın. Yönün: ${store.state.axiom.goal || plan.cover?.name || ''}` : 'Güne tek bir niyetle bak.', 2);
+    cardRow(tl, 'subtract', 'Eksilt', false, 'Günün Eksiltmesi',
+      todaySub || 'Bugün hangi yükü biraz azaltacaksın?', 3);
+
+    const secG = el('div', 'tl-section'); secG.append(el('div', 'eyebrow', 'GÜN İÇİ'));
+    tl.append(secG);
+    const miniBtn = !todayLog(store.state).core ? btn('btn quiet', `2 dk hali yeter: ${coreMini} — yaptım`, () => {
+      store.update((st) => { const l = todayLog(st); l.core = true; l.mini = true; }, 'today');
+      toast('Yaptın. Bu sayılır.');
+      refresh();
+    }) : null;
+    if (miniBtn) miniBtn.style.cssText = 'padding:6px 0 0;min-height:0;font-size:12.5px;color:var(--violet-deep)';
+    cardRow(tl, 'core', 'Çekirdek', true, 'Çekirdek Eylem', coreFull, plan?.core?.coreMinutes || 2, miniBtn);
+    cardRow(tl, 'care', 'Donanım', false, 'Donanım Dozu',
+      donanim.length ? 'Birini seç: ' + donanim.join(' / ') : 'Küçük bir iyilik: su, yürüyüş, mola.', 10);
+
+    const secA = el('div', 'tl-section'); secA.append(el('div', 'eyebrow', 'AKŞAM'));
+    tl.append(secA);
+    cardRow(tl, 'evening', 'Gözlem', true, 'Akşam Gözlemi', 'Tek satır yaz; kutu notla birlikte işaretlenir.', 2, note);
+    cardRow(tl, 'evidence', 'Kanıt', false, 'Kanıt Satırı',
+      'İsteğe bağlı, geçmiş zamanla: "Bugün … yapan biri oldum."', 1);
+
+    const foot = el('div', 'row between');
+    foot.style.marginTop = '14px';
+    const total = countPracticeDays(store.state.axiom.logs, store.state.axiom.start);
+    foot.append(el('span', 'small muted', `Toplam pratik günü: ${total} — hiç azalmaz`),
+      btn('btn sage small-btn', 'Bugünü kaydet', completeDay));
+    tl.append(foot);
   }
 
   function toggle(key) {
-    const s = store.state;
-    const log = todayLog(s);
+    const log = todayLog(store.state);
     if (key === 'evening' && !log.evening && !(log.note || '').trim()) {
       toast('Akşam gözlemi için bir cümle yaz — sonra işaretlenebilir.');
       note.focus();
       return;
     }
-    store.update((st) => {
-      const l = todayLog(st);
-      l[key] = !l[key];
-      if (key === 'evening' && !l[key]) { /* geri alma: not durur */ }
-    }, 'today');
+    store.update((st) => { const l = todayLog(st); l[key] = !l[key]; }, 'today');
     refresh();
   }
 
   function completeDay() {
-    const s = store.state;
-    const log = todayLog(s);
-    if (!log.core) { toast('Önce çekirdek eylemi işaretle — 2 dakikalık sürümü de sayılır.'); return; }
+    const log = todayLog(store.state);
+    if (!log.core) { toast('Önce çekirdek eylemi işaretle — 2 dakikalık hali de sayılır.'); return; }
     if (!(log.note || '').trim()) { toast('Tek cümlelik bir akşam gözlemi yeter.'); note.focus(); return; }
     store.update((st) => { todayLog(st).evening = true; }, 'today');
-    axiG.set('celebrate', { revertMs: 1100 });
-    threads?.setMode('rhythm');
-    toast('Bugünün kaydedildi. Yarın görüşürüz.');
+    toast('Bugünün kaydedildi. Yarın görüşürüz. 🌱');
     refresh();
   }
 
-  function renderGuide() {
-    const s = store.state;
-    const log = todayLog(s);
-    guideP.textContent = log.core && log.evening ? AXI_DAILY.done
-      : log.core ? AXI_DAILY.evening
-      : s.axiom.goal ? AXI_DAILY.hasGoal(s.axiom.goal)
-      : AXI_DAILY.fresh;
+  function renderRing() {
+    const log = todayLog(store.state);
+    const done = FLAGS.filter(k => log[k]).length;
+    const pct = Math.round((done / FLAGS.length) * 100);
+    ringCard.replaceChildren();
+    const box = el('div', 'ringbox');
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('viewBox', '0 0 104 104');
+    svg.setAttribute('width', '104'); svg.setAttribute('height', '104');
+    const mk = (cls, dash) => {
+      const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      c.setAttribute('cx', '52'); c.setAttribute('cy', '52'); c.setAttribute('r', '44');
+      c.setAttribute('fill', 'none'); c.setAttribute('stroke-width', '10');
+      c.setAttribute('stroke-linecap', 'round');
+      if (cls === 'track') c.setAttribute('stroke', '#e9e4f5');
+      else {
+        c.setAttribute('stroke', 'url(#rg)');
+        const C = 2 * Math.PI * 44;
+        c.setAttribute('stroke-dasharray', String(C));
+        c.setAttribute('stroke-dashoffset', String(C * (1 - pct / 100)));
+        c.style.transition = 'stroke-dashoffset .6s cubic-bezier(.22,.9,.3,1)';
+      }
+      return c;
+    };
+    const defs = document.createElementNS('http://www.w3.org/2000/svg', 'defs');
+    defs.innerHTML = '<linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8b7cf4"/><stop offset="1" stop-color="#6fae8f"/></linearGradient>';
+    svg.append(defs, mk('track'), mk('fill'));
+    box.append(svg, el('div', 'val', '%' + pct));
+    const stats = el('div', 'ring-stats');
+    const total = countPracticeDays(store.state.axiom.logs, store.state.axiom.start);
+    const items = [
+      [`Bugün ${done} / ${FLAGS.length} madde`, '#8b7cf4'],
+      [`Toplam pratik: ${total} gün`, '#6fae8f'],
+      [planDay ? `Gün ${planDay} / 90 · ${phName}` : 'Yolculuk başlamadı', '#d9a05f']
+    ];
+    for (const [txt, col] of items) {
+      const r = el('div', 'rs');
+      const dot = el('i'); dot.style.background = col;
+      r.append(dot, el('b', '', txt));
+      stats.append(r);
+    }
+    ringCard.append(box, stats);
+  }
+
+  function renderStrip() {
+    strip.replaceChildren();
+    if (!store.state.axiom.start) { strip.hidden = true; return; }
+    strip.hidden = false;
+    const start = store.state.axiom.start;
+    let currentChip = null;
+    for (let i = 1; i <= 90; i++) {
+      const date = axDate(start, i - 1);
+      const log = store.state.axiom.logs[date];
+      const st = log ? dayStatus(log) : 'none';
+      const chip = el('div', 'day-chip' +
+        (st === 'done' ? ' done' : st === 'partial' ? ' partial' : '') +
+        (i === planDay ? ' current' : i > planDay ? ' future' : ''));
+      chip.append(el('span', '', 'Gün'), el('b', '', String(i)), el('span', 'dot', '✓'));
+      chip.title = date;
+      strip.append(chip);
+      if (i === planDay) currentChip = chip;
+    }
+    if (currentChip) setTimeout(() => currentChip.scrollIntoView({ inline: 'center', block: 'nearest' }), 50);
+  }
+
+  function renderWeek() {
+    weekWrap.replaceChildren();
+    const names = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
+    const now = new Date();
+    const dow = (now.getDay() + 6) % 7; // Pzt=0
+    for (let i = 0; i < 7; i++) {
+      const d = new Date(now); d.setDate(now.getDate() - dow + i);
+      const iso = localDay(d);
+      const log = store.state.axiom.logs[iso];
+      const st = log ? dayStatus(log) : 'none';
+      const wb = el('div', 'wb');
+      const bar = el('div', 'bar' + (st === 'done' ? ' done' : st === 'partial' ? ' partial' : ''));
+      bar.style.height = st === 'done' ? '52px' : st === 'partial' ? '32px' : '10px';
+      wb.append(bar, el('span', '', names[i]));
+      weekWrap.append(wb);
+    }
   }
 
   function renderProto() {
-    const s = store.state;
     protoCard.replaceChildren();
-    if (!s.axiom.assessment) {
-      const c = btn('choice', '', () => navigate('/kesif'));
-      const g = el('span', 'glyph'); g.append(icon('map'));
-      const t = el('span', '', '90 günlük planını oluştur');
-      t.append(el('small', '', 'Kısa tanışma + 31 soru (~8 dk) — AXI sana özel eylem planını çıkarır.'));
-      c.append(g, t);
-      protoCard.append(c);
-    }
-    const p = s.protocol21;
+    const p = store.state.protocol21;
     if (p?.startedAt) {
-      const started = axDay(p.startedAt, localDay());
-      if (started >= 1 && started <= 21) {
-        const d = day21(started);
+      const d21 = axDay(p.startedAt, localDay());
+      if (d21 >= 1 && d21 <= 21) {
+        const d = day21(d21);
         if (d) {
-          const c = btn('choice', '', () => (location.hash = '/protokol'));
-          const g = el('span', 'glyph'); g.append(icon('map'));
-          const t = el('span', '', `Protokol · Gün ${started}/21`);
-          t.append(el('small', '', d.q));
-          c.append(g, t);
+          const c = btn('tile', '', () => navigate('/protokol'));
+          c.style.width = '100%';
+          const icBox = el('span', 'ic'); icBox.style.setProperty('--t', '#efeafc'); icBox.append(icon('spark'));
+          const tx = el('span'); tx.append(el('strong', '', `Protokol · Gün ${d21}/21`), el('small', '', d.q));
+          c.append(icBox, tx);
           protoCard.append(c);
         }
       }
     }
   }
 
-  function renderJourney() {
-    const s = store.state;
-    journeyCard.replaceChildren();
-    const a = s.axiom;
-    const L = a.assessment?.L || 21;
-    const head = el('div', 'card-head');
-    head.append(el('h3', '', '90 günlük yolculuk'));
-    const total = countPracticeDays(a.logs, a.start);
-    if (a.start) {
-      const day = axDay(a.start, localDay());
-      const ph = phaseFor(Math.min(day, 91), L);
-      const phName = { sifir: 'Sıfır noktası', bosalt: 'Boşalt', kodla: 'Kodla', sabitle: 'Sabitle', tamam: 'Tamamlandı' }[ph] || '';
-      head.append(el('span', 'pill', `Gün ${Math.min(day, 90)} / 90 · ${phName}`));
-      journeyCard.append(head,
-        el('p', 'small muted', `Toplam pratik günü: ${total} — bu sayı hiç azalmaz. Gün kaçırmak ilerlemeni silmez.`));
-      const go = btn('btn ghost small-btn', 'Takvimi gör', () => (location.hash = '/yolculuk'));
-      go.style.marginTop = '12px';
-      journeyCard.append(go);
-    } else {
-      head.append(el('span', 'pill', 'Henüz başlamadı'));
-      journeyCard.append(head,
-        el('p', 'small muted', 'Yolculuk sen istediğinde başlar; kendiliğinden başlamaz. Önce bir yönün olsun yeter.'));
-      const start = btn('btn small-btn', 'Yolculuğumu başlat', () => {
-        const st = store.state;
-        if (!(st.axiom.goal || '').trim()) {
-          toast('Önce "Senin için başarı ne?" sorusuna tek cümle yaz — Keşif ya da Protokol üzerinden.');
-          return;
-        }
-        store.update((x) => { x.axiom.start = localDay(); }, 'journey');
-        toast('Yolculuğun bugün başladı. Boşalt fazındasın.');
-        refresh();
-      });
-      start.style.marginTop = '12px';
-      journeyCard.append(start);
-    }
-  }
-
   function refresh() {
-    const s = store.state;
-    renderRows(); renderGuide(); renderProto(); renderJourney();
-    const log = todayLog(s);
+    const log = todayLog(store.state);
     setInputValue(note, log.note || '');
-    const total = countPracticeDays(s.axiom.logs, s.axiom.start);
-    totalLabel.textContent = `Toplam pratik günü: ${total}`;
-  }
-
-  function openMentor() {
-    const dlg = el('dialog');
-    dlg.append(el('h2', '', 'AXI ile küçük bir adım'));
-    dlg.append(el('p', 'small muted', AXI_TAG));
-    const opts = el('div', 'row');
-    const resp = el('div', 'card dim');
-    resp.hidden = true;
-    resp.setAttribute('role', 'status');
-    let current = null;
-    for (const t of MENTOR_TOPICS) {
-      const b = btn('btn ghost small-btn', t.label, () => {
-        current = t;
-        resp.hidden = false;
-        resp.replaceChildren(el('p', '', t.reply),
-          el('p', 'small', ''), el('strong', 'small', 'Küçük adım önerisi: '), el('span', 'small', t.suggest));
-        addB.hidden = false;
-      });
-      opts.append(b);
-    }
-    const addB = btn('btn small-btn', 'Bu adımı kartıma ekle', () => {
-      if (!current) return;
-      store.update((s) => {
-        const lines = (s.fields.daily || '').split('\n').filter(Boolean);
-        if (lines.includes(current.suggest)) { toast('Bu adım zaten kartında.'); return; }
-        if (lines.length >= 3) { toast('Kartında zaten 3 görev var — önce birini bırak.'); return; }
-        lines.push(current.suggest);
-        s.fields.daily = lines.join('\n');
-        toast('Eklendi. Senin seçiminle — AXI kendi başına yazmaz.');
-      }, 'fields');
-      refresh();
-    });
-    addB.hidden = true;
-    addB.style.marginTop = '12px';
-    const close = btn('btn quiet', 'Kapat', () => dlg.close());
-    dlg.append(opts, resp, addB, close);
-    document.body.append(dlg);
-    dlg.showModal();
-    dlg.addEventListener('close', () => dlg.remove());
+    renderRing(); renderStrip(); renderWeek(); renderTimeline(); renderProto();
   }
 
   refresh();
-  const unsub = store.subscribe((scope) => {
-    if (scope === 'sync' || scope === 'day') refresh();
-  });
+  const unsub = store.subscribe((scope) => { if (scope === 'sync' || scope === 'day') refresh(); });
   return () => unsub();
 }

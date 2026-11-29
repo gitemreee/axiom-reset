@@ -18,13 +18,13 @@ export const WELCOME = {
 export const NEEDS = [
   {
     key: 'yuk', title: 'Üzerimdeki yükü azaltmak', small: 'Her şey çok fazla; önce nefes payı lazım.',
-    glyph: 'layers', scene: 'knot', sceneAfter: 'loosen',
+    glyph: 'layers', scene: 'breath', sceneAfter: 'breath',
     axi: 'O zaman bugün hiçbir şey eklemiyoruz. Tek bir yükü biraz azaltmayı deneyeceğiz.',
     action: { title: 'Bir yükü 2 dakikalığına kapat', desc: 'Telefon bildirimlerini kapat, masandaki tek bir şeyi kaldır veya bir sekmeyi kapat. Küçük ve geri alınabilir olsun.' }
   },
   {
     key: 'yon', title: 'Bir yön bulmak', small: 'Çok şey istiyorum ama hangisi benim, bilmiyorum.',
-    glyph: 'compass', scene: 'knot', sceneAfter: 'line',
+    glyph: 'compass', scene: 'breath', sceneAfter: 'line',
     axi: 'Yön, büyük bir karar değil; bir sonraki küçük seçim. Tek bir hattı birlikte belirginleştirelim.',
     action: { title: 'Tek cümlelik yön taslağı', desc: 'Şu cümleyi tamamla: "90 gün sonra tek bir şey değişmiş olsa, şu olsun: …" Mükemmel olması gerekmiyor.' }
   },
@@ -92,3 +92,4 @@ export const MENTOR_TOPICS = [
     reply: 'Başkasının ölçüsüyle koşarken kendi çizgin silikleşir. Başarı, sana ait bir hayatta yeniden hareket edebilmek.',
     suggest: 'Senin için başarının ne olduğunu tek cümleyle yaz.' }
 ];
+

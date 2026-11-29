@@ -11,7 +11,7 @@ import { store } from '../app/store.js';
 import { localDay } from '../logic/journey.js';
 
 export function onboardingView({ app, navigate, threads }) {
-  const { scene, body } = makeScene({ light: false, mode: 'knot', nav: false });
+  const { scene, body } = makeScene({ light: false, mode: 'breath', nav: false });
   body.classList.add('scene-center');
   app.append(scene);
 
@@ -176,15 +176,15 @@ export function onboardingView({ app, navigate, threads }) {
     ask.style.marginTop = '6px';
 
     const list = el('div', 'choice-list');
+    const p0 = btn('choice', '', () => { navigate('/kesif'); });
+    p0.append(el('span', 'glyph'), el('span', '', '90 günlük planını oluştur'));
+    p0.firstChild.append(icon('map'));
+    p0.lastChild.append(el('small', '', 'Kısa tanışma + 31 soru (~8 dk). AXI cevaplarından sana özel 90 günlük eylem planını çıkarır; PDF olarak da alırsın.'));
     const p1 = btn('choice', '', () => { navigate('/protokol'); });
     p1.append(el('span', 'glyph'), el('span', '', PATHS.protocol.title));
-    p1.firstChild.append(icon('map'));
+    p1.firstChild.append(icon('spark'));
     p1.lastChild.append(el('small', '', PATHS.protocol.desc));
-    const p2 = btn('choice', '', () => { navigate('/kesif'); });
-    p2.append(el('span', 'glyph'), el('span', '', PATHS.assess.title));
-    p2.firstChild.append(icon('compass'));
-    p2.lastChild.append(el('small', '', PATHS.assess.desc));
-    list.append(p1, p2);
+    list.append(p0, p1);
     const justToday = btn('btn quiet', 'Bugünlük bu kadar — kartıma git', () => navigate('/bugun'));
     swap(big, sub, ask, list, justToday);
   }

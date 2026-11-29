@@ -24,9 +24,11 @@ export function moreView({ app, navigate }) {
 
   const list = el('div', 'choice-list');
   const items = [
-    ['Hayat Oyunu', 'Altı bileşen, sibernetik döngü, görevler', 'spark', '/oyun'],
+    ['Değerlendirme', '31 soru + profil — planın kaynağı, yeniden ölçüm', 'compass', '/kesif'],
+    ['90 Günlük Takvim', 'Gün takvimi, haftalık rota, bekleme listesi', 'map', '/yolculuk'],
+    ['Hayat Oyunu', 'Altı bileşen, zihin haritası, görevler', 'spark', '/oyun'],
+    ['Nefes & Odak', 'Üç kısa rehberli seans', 'wind', '/nefes'],
     ['Bilinç & Mekân', 'Dokuz bakış açısı ve Bagua düzenlemeleri', 'layers', '/alan'],
-    ['90 Günlük Yolculuk', 'Takvim, haftalık rota, bekleme listesi', 'map', '/yolculuk'],
     ['Verilerim', 'Yedekle, taşı, içe aktar, sil', 'data', '/veri']
   ];
   for (const [title, small, ic, path] of items) {

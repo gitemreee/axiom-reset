@@ -12,6 +12,8 @@ import { spaceView } from './views/space.js';
 import { breathView } from './views/breath.js';
 import { journeyView } from './views/journey.js';
 import { moreView, dataView } from './views/more.js';
+import { planView } from './views/plan.js';
+import { axiCoachView } from './views/axicoach.js';
 
 registerRoute('/', store.ui.onboarded ? todayView : onboardingView);
 registerRoute('/hosgeldin', onboardingView);
@@ -24,5 +26,15 @@ registerRoute('/nefes', breathView);
 registerRoute('/yolculuk', journeyView);
 registerRoute('/daha', moreView);
 registerRoute('/veri', dataView);
+registerRoute('/plan', planView);
+registerRoute('/axi', axiCoachView);
 
 boot(store.ui.onboarded ? '/bugun' : '/');
+
+// PWA: service worker yalnızca üretim derlemesinde (Android/kurulabilir uygulama temeli)
+if (import.meta.env.PROD && 'serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js', { scope: './' })
+      .catch(() => { /* SW olmadan da uygulama tam çalışır */ });
+  });
+}

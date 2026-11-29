@@ -1,5 +1,28 @@
 # Ürün Kararları (Araştırma Sentezi)
 
+## GÜNCELLEME — 30 Kas 2026: Plan-odaklı dönüş (kullanıcı kararı)
+
+Ürünün kalbi **kişiselleştirilmiş 90 günlük eylem planı**dır (örnek çıktı:
+`assets/ref/ornek-plan-yakup.pdf`, 14 bölüm). Yeni ana akış:
+
+1. Karşılama → 18+ onam → **profil alımı** (yaş, cinsiyet, meslek, yaşam,
+   sosyal tempo, değişim alanları)
+2. 31 soru → **motivasyon (m1–m3)** → isim (isteğe bağlı)
+3. AXI cevapları birleştirir → **90 günlük plan** (deterministik üretim;
+   canlı sitenin doğrulanmış kurallarıyla — `src/logic/plan90.js`) → PDF çıktısı
+4. Günlük takip: kartın çekirdek eylemi, günün eksiltmesi ve donanım dozu
+   plandan gelir; AXI koç sekmesi faza/duruma göre eşlik eder
+5. **21 günlük protokol ayrı bir yol olarak kalır**
+
+Gezinme sadeleşti: Bugün · Plan · 21 Gün · AXI · Daha. "Keşfet/Nefes" tarzı
+modüller ana akıştan çıkıp "Daha" altına taşındı (silinmedi).
+
+"Yapay zekâ planı hazırlar" ifadesi hakkında dürüstlük: üretim, canlı sitedeki
+gibi kural tabanlı ve deterministiktir (aynı cevap aynı planı verir); gerçek
+LLM entegrasyonu istenirse sunucu tarafında `/api/axi` kalıbıyla eklenir,
+anahtar istemciye konmaz, ne gönderildiği kullanıcıya açıkça söylenir.
+
+
 Tarih: 29 Kas 2026. Kaynaklar: prototip teknik incelemesi, canlı site analizi,
 onboarding UX araştırması (`research/onboarding-ux.md`), davranış bilimi taraması
 (`research/davranis-bilimi.md`), kullanıcının kuramsal çerçevesi (`FELSEFE.md`).

@@ -68,7 +68,7 @@ function renderAgain(app, navigate, threads) {
 }
 
 function renderDay({ app, navigate, threads }) {
-  const { scene, body } = makeScene({ light: false, mode: 'line', nav: true, activePath: '/protokol' });
+  const { scene, body } = makeScene({ light: false, mode: 'none', nav: true, activePath: '/protokol' });
   const { bar } = buildTopbar({});
   scene.prepend(bar);
   app.append(scene);
@@ -86,7 +86,6 @@ function renderDay({ app, navigate, threads }) {
     stack.replaceChildren();
     const d = day21(viewing);
     const ph = phase21(viewing);
-    threads?.setMode(viewing <= 7 ? 'knot' : viewing <= 14 ? 'loosen' : 'line');
 
     /* başlık + faz rayı */
     const head = el('div');

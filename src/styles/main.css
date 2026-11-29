@@ -255,6 +255,20 @@ details.fold summary::-webkit-details-marker{display:none}
 details.fold summary::after{content:'+';font-size:22px;color:var(--ink-soft)}
 details.fold[open] summary::after{content:'−'}
 
+/* ---------- yazdırma (90 günlük plan PDF) ---------- */
+@media print{
+  body{background:white;color:#211d35}
+  .topbar,.navbar,.scene-canvas,.toasts,dialog,.no-print,.skip-link{display:none!important}
+  .scene,.scene.light{background:white;min-height:0}
+  .scene-body{width:100%;max-width:none;padding:0 6mm 6mm}
+  .plan-section{break-inside:avoid;border:1px solid #ddd;border-radius:10px;margin-bottom:6mm;box-shadow:none}
+  .plan-section .canvas-wrap{display:none}
+  .card.dim{background:#f4f2fa}
+  .pill{border:1px solid #ccc;background:white;color:#211d35;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  .daily-row{border-color:#e3e3e3}
+  a{color:inherit;text-decoration:none}
+}
+
 /* ---------- hareket azaltma ---------- */
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}

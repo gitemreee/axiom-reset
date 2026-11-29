@@ -70,6 +70,11 @@ export function axBlank() {
     weekly: "",
     logs: {},
     legacyBackup: null,
+    // Plan kişiselleştirme girdileri (canlı sitedeki profil/motivasyon adımları)
+    name: "",
+    profil: {},
+    degisim: [],
+    motivasyon: {},
   };
 }
 
@@ -128,6 +133,20 @@ export function axNormalize(raw) {
     }
   }
   if (raw.legacyBackup && typeof raw.legacyBackup === "object") a.legacyBackup = raw.legacyBackup;
+  a.name = axText(raw.name, 80);
+  if (raw.profil && typeof raw.profil === "object") {
+    for (const k of ["yas", "cinsiyet", "meslek", "yasam", "sosyal"]) {
+      if (typeof raw.profil[k] === "string") a.profil[k] = raw.profil[k].slice(0, 40);
+    }
+  }
+  if (Array.isArray(raw.degisim)) {
+    a.degisim = [...new Set(raw.degisim.filter((x) => typeof x === "string"))].slice(0, 6);
+  }
+  if (raw.motivasyon && typeof raw.motivasyon === "object") {
+    for (const k of ["m1", "m2", "m3"]) {
+      if (typeof raw.motivasyon[k] === "string") a.motivasyon[k] = raw.motivasyon[k].slice(0, 300);
+    }
+  }
   return a;
 }
 

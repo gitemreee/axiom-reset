@@ -9,17 +9,22 @@ import { store } from '../app/store.js';
 import { localDay, axDay, phaseFor, countPracticeDays } from '../logic/journey.js';
 import { AXI_DAILY, RETURN_COPY, MENTOR_TOPICS, AXI_TAG, DISCLAIMERS } from '../content/strings.js';
 import { day21 } from '../content/protocol21.js';
+import { buildPlan90 } from '../logic/plan90.js';
 
-const ROWS = [
-  { key: 'morning', title: 'Sabah sinyali', descOf: (s) => s.axiom.goal ? `Yönün: ${s.axiom.goal}` : 'Güne tek bir niyetle bak.' },
-  { key: 'subtract', title: 'Günün eksiltmesi', descOf: (s) => s.axiom.release || 'Bugün hangi yükü biraz azaltacaksın?' },
-  { key: 'core', title: 'Çekirdek eylem', core: true, descOf: (s) => coreText(s) },
-  { key: 'care', title: 'Kendine bakım', descOf: () => 'Küçük bir iyilik: su, yürüyüş, mola.' },
-  { key: 'evening', title: 'Akşam gözlemi', core: true, descOf: () => 'Tek cümlelik gözleminle birlikte işaretlenir.' },
-  { key: 'evidence', title: 'Kanıt satırı', descOf: () => 'İsteğe bağlı: bugünden küçük bir iz.' }
-];
+function rowDefs(plan, planDay) {
+  const todaySub = plan?.subtractions?.find(x => x.day === planDay)?.text;
+  return [
+    { key: 'morning', title: 'Sabah sinyali', descOf: (s) => s.axiom.goal ? `Yönün: ${s.axiom.goal}` : 'Güne tek bir niyetle bak.' },
+    { key: 'subtract', title: 'Günün eksiltmesi', descOf: (s) => todaySub || s.axiom.release || 'Bugün hangi yükü biraz azaltacaksın?' },
+    { key: 'core', title: 'Çekirdek eylem', core: true, descOf: (s) => coreText(s, plan) },
+    { key: 'care', title: plan ? 'Donanım dozu' : 'Kendine bakım', descOf: () => plan?.core?.donanim?.options?.length ? 'Birini seç: ' + plan.core.donanim.options.join(' / ') : 'Küçük bir iyilik: su, yürüyüş, mola.' },
+    { key: 'evening', title: 'Akşam gözlemi', core: true, descOf: () => 'Tek cümlelik gözleminle birlikte işaretlenir.' },
+    { key: 'evidence', title: 'Kanıt satırı', descOf: () => 'İsteğe bağlı, geçmiş zamanla: "Bugün … yapan biri oldum."' }
+  ];
+}
 
-function coreText(s) {
+function coreText(s, plan) {
+  if (plan?.core?.actionFull) return plan.core.actionFull;
   const first = (s.fields.daily || '').split('\n').map(x => x.trim()).filter(Boolean)[0];
   return first || 'Sana ait küçük bir eylem seç — 2 dakikalık hâli her zaman sayılır.';
 }
@@ -43,6 +48,18 @@ export function todayView({ app, navigate, threads }) {
   actions.append(mentorBtn, dataBtn);
 
   const s0 = store.state;
+  let plan = null;
+  try {
+    if (s0.axiom.assessment) {
+      plan = buildPlan90({
+        name: s0.axiom.name || '', answers: s0.axiom.answers, assessment: s0.axiom.assessment,
+        profil: s0.axiom.profil || {}, degisim: s0.axiom.degisim || [], motivasyon: s0.axiom.motivasyon || {},
+        startDate: s0.axiom.start || localDay()
+      });
+    }
+  } catch { plan = null; }
+  const planDay = s0.axiom.start ? axDay(s0.axiom.start, localDay()) : 1;
+  const ROWS = rowDefs(plan, planDay);
   const stack = el('div', 'stack');
   body.append(stack);
 
@@ -133,7 +150,10 @@ export function todayView({ app, navigate, threads }) {
       const title = el('strong', '', row.title);
       grow.append(title, el('small', '', row.descOf(s)));
       if (row.key === 'core' && !log.core) {
-        const mini = btn('btn quiet', '2 dakikalık sürümü yaptım', () => {
+        const miniLabel = plan?.core?.actionMini
+          ? `2 dk hali yeter: ${plan.core.actionMini} — yaptım`
+          : '2 dakikalık sürümü yaptım';
+        const mini = btn('btn quiet', miniLabel, () => {
           store.update((st) => { const l = todayLog(st); l.core = true; l.mini = true; }, 'today');
           toast('Yaptın. Bu sayılır — küçük olan standart.');
           refresh();
@@ -187,6 +207,14 @@ export function todayView({ app, navigate, threads }) {
   function renderProto() {
     const s = store.state;
     protoCard.replaceChildren();
+    if (!s.axiom.assessment) {
+      const c = btn('choice', '', () => navigate('/kesif'));
+      const g = el('span', 'glyph'); g.append(icon('map'));
+      const t = el('span', '', '90 günlük planını oluştur');
+      t.append(el('small', '', 'Kısa tanışma + 31 soru (~8 dk) — AXI sana özel eylem planını çıkarır.'));
+      c.append(g, t);
+      protoCard.append(c);
+    }
     const p = s.protocol21;
     if (p?.startedAt) {
       const started = axDay(p.startedAt, localDay());

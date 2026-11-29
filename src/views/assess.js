@@ -13,8 +13,23 @@ import { crisisMatch } from '../logic/crisis.js';
 import { DISCLAIMERS, AXI_TAG } from '../content/strings.js';
 import { createBrainScene } from '../ui/neuro.js';
 
+/** Alım profili adımları (canlı sitedeki profil/degisim kalıbı). */
+const INTAKE = [
+  { key: 'yas', q: 'Yaşın hangi aralıkta?', opts: [['18_24', '18–24'], ['25_34', '25–34'], ['35_44', '35–44'], ['45_54', '45–54'], ['55p', '55+']] },
+  { key: 'cinsiyet', q: 'Cinsiyetin?', opts: [['kadin', 'Kadın'], ['erkek', 'Erkek'], ['belirtmiyorum', 'Belirtmek istemiyorum']] },
+  { key: 'meslek', q: 'Günlerin çoğunlukla nasıl geçiyor?', opts: [['calisan', 'Bir işte çalışıyorum'], ['kendi_isi', 'Kendi işim / serbest'], ['ogrenci', 'Öğrenciyim'], ['evde', 'Evin düzeni bende'], ['arayis', 'Arayış / geçiş dönemi'], ['emekli', 'Emekliyim']] },
+  { key: 'yasam', q: 'Kiminle yaşıyorsun?', opts: [['yalniz', 'Yalnız'], ['partner', 'Partnerimle'], ['aile_cocuk', 'Ailemle / çocuklarla'], ['aile_ebeveyn', 'Ailemin yanında'], ['paylasimli', 'Paylaşımlı evde']] },
+  { key: 'sosyal', q: 'Sosyal hayatın temposu?', opts: [['yogun', 'Yoğun — takvim hep dolu'], ['dengeli', 'Dengeli'], ['sakin', 'Sakin — çoğu akşam bana ait']] }
+];
+const DEGISIM = [['odak', 'Odak'], ['uretkenlik', 'Üretkenlik'], ['ogrenme', 'Öğrenme'], ['denge', 'Denge'], ['duzen', 'Düzen'], ['anlam', 'Anlam']];
+const MOTIV = [
+  { key: 'm1', q: 'Neden şimdi başlamak istiyorsun?', ph: 'Tek cümle yeter…' },
+  { key: 'm2', q: '90 gün sonra değiştiğini kimin görmesini istersin?', ph: '"Ben göreyim yeterli" de olur…' },
+  { key: 'm3', q: 'Hayatından ne çıksa en çok rahatlarsın?', ph: 'İlk aklına gelen…' }
+];
+
 export function assessView({ app, navigate, threads }) {
-  const { scene, body } = makeScene({ light: false, mode: 'loosen', nav: true, activePath: '/kesif' });
+  const { scene, body } = makeScene({ light: false, mode: 'none', nav: true, activePath: '/kesif' });
   const { bar } = buildTopbar({});
   scene.prepend(bar);
   app.append(scene);
@@ -41,21 +56,120 @@ export function assessView({ app, navigate, threads }) {
     }, 'assess');
   }
 
+  let intakeIdx = 0, motivIdx = 0;
+
   function render() {
     stack.replaceChildren();
     if (mode === 'intro') renderIntro();
+    else if (mode === 'profil') renderProfil();
     else if (mode === 'quiz') renderQuestion();
+    else if (mode === 'motiv') renderMotiv();
+    else if (mode === 'name') renderName();
     else renderResult();
   }
 
-  function renderIntro() {
-    threads?.setMode('loosen');
+  /* Profil alımı — plan kişiselleştirmesi için (yaş, cinsiyet, meslek, yaşam, sosyal, değişim) */
+  function renderProfil() {
+        const total = INTAKE.length + 1;
+    const isDegisim = intakeIdx >= INTAKE.length;
+    stack.append(el('div', 'eyebrow', `SENİ TANIYALIM · ${Math.min(intakeIdx + 1, total)} / ${total}`));
+    const rail = el('div', 'progress-rail');
+    for (let i = 0; i < total; i++) { const seg = el('i'); seg.style.setProperty('--p', i < intakeIdx ? 1 : 0); rail.append(seg); }
+    stack.append(rail);
+    const qWrap = el('div', 'stack');
+    qWrap.style.cssText = 'justify-items:center;text-align:center';
+    axi.set('listen');
+    const title = isDegisim ? 'Hangi alanlarda değişim istiyorsun?' : INTAKE[intakeIdx].q;
+    const qEl = el('h2', '', title);
+    qEl.style.cssText = 'font-size:clamp(20px,5vw,26px);max-width:520px';
+    qWrap.append(axi.root, qEl);
+    if (!isDegisim) qWrap.append(el('p', 'small muted', 'Bu cevaplar yalnızca planını kişiselleştirmek için — cihazından çıkmaz.'));
+    else qWrap.append(el('p', 'small muted', 'Birden fazla seçebilirsin.'));
+    stack.append(qWrap);
+
+    const list = el('div', 'choice-list');
+    if (!isDegisim) {
+      const it = INTAKE[intakeIdx];
+      const curr = store.state.axiom.profil?.[it.key];
+      for (const [value, label] of it.opts) {
+        const c = btn('choice', '', () => {
+          store.update((s) => { s.axiom.profil = { ...s.axiom.profil, [it.key]: value }; }, 'assess');
+          c.classList.add('picked');
+          setTimeout(() => { intakeIdx += 1; render(); }, 220);
+        }, { 'aria-pressed': String(curr === value) });
+        c.append(el('span', '', label), el('span', 'tick', '✓'));
+        list.append(c);
+      }
+      stack.append(list);
+    } else {
+      const sel = new Set(store.state.axiom.degisim || []);
+      for (const [value, label] of DEGISIM) {
+        const c = btn('choice', '', () => {
+          sel.has(value) ? sel.delete(value) : sel.add(value);
+          c.setAttribute('aria-pressed', String(sel.has(value)));
+          store.update((s) => { s.axiom.degisim = [...sel]; }, 'assess');
+        }, { 'aria-pressed': String(sel.has(value)) });
+        c.append(el('span', '', label), el('span', 'tick', '✓'));
+        list.append(c);
+      }
+      stack.append(list, btn('btn block', 'Devam — 31 soruya geç', () => { mode = 'quiz'; render(); }));
+    }
+    const navRow = el('div', 'row between');
+    navRow.append(
+      btn('btn quiet', '← Geri', () => { if (intakeIdx === 0) { mode = 'intro'; } else intakeIdx -= 1; render(); }),
+      btn('btn quiet', 'Ara ver', () => { navigate('/bugun'); }));
+    stack.append(navRow);
+  }
+
+  /* Motivasyon — kendi cümlelerin (plana geri okunur) */
+  function renderMotiv() {
+        const m = MOTIV[motivIdx];
+    stack.append(el('div', 'eyebrow', `SON ÜÇ SORU · ${motivIdx + 1} / 3`));
+    const qWrap = el('div', 'stack');
+    qWrap.style.cssText = 'justify-items:center;text-align:center';
+    axi.set('listen');
+    const qEl = el('h2', '', m.q);
+    qEl.style.cssText = 'font-size:clamp(20px,5vw,26px);max-width:520px';
+    qWrap.append(axi.root, qEl,
+      el('p', 'small muted', 'Bu cümleleri planında sana geri okuyacağım — zor günler için.'));
+    stack.append(qWrap);
+    const ta = el('textarea');
+    ta.rows = 2; ta.maxLength = 300; ta.placeholder = m.ph;
+    ta.value = store.state.axiom.motivasyon?.[m.key] || '';
+    stack.append(ta);
+    const next = btn('btn block', motivIdx < 2 ? 'Devam' : 'Son adım', () => {
+      store.update((s) => { s.axiom.motivasyon = { ...s.axiom.motivasyon, [m.key]: ta.value.trim() }; }, 'assess');
+      if (motivIdx < 2) { motivIdx += 1; render(); } else { mode = 'name'; render(); }
+    });
+    stack.append(next, btn('btn quiet', 'Geç', () => { motivIdx < 2 ? (motivIdx += 1) : (mode = 'name'); render(); }));
+  }
+
+  /* İsim — planın kapağına yazılır (isteğe bağlı) */
+  function renderName() {
+    const qWrap = el('div', 'stack');
+    qWrap.style.cssText = 'justify-items:center;text-align:center';
     axi.set('greet', { revertMs: 800 });
+    const qEl = el('h2', '', 'Sana nasıl seslenelim?');
+    qEl.style.cssText = 'font-size:clamp(20px,5vw,26px)';
+    qWrap.append(axi.root, qEl, el('p', 'small muted', 'Planının kapağına yazılır. Boş bırakabilirsin.'));
+    stack.append(qWrap);
+    const inp = el('input');
+    inp.type = 'text'; inp.maxLength = 80; inp.placeholder = 'Adın…';
+    inp.value = store.state.axiom.name || '';
+    stack.append(inp);
+    stack.append(btn('btn block', 'Planımı oluştur', () => {
+      store.update((s) => { s.axiom.name = inp.value.trim(); }, 'assess');
+      computeResult();
+    }));
+  }
+
+  function renderIntro() {
+        axi.set('greet', { revertMs: 800 });
     const wrap = el('div', 'stack');
     wrap.style.cssText = 'justify-items:center;text-align:center';
-    const h = el('h1', '', 'Yaşam kodunu keşfet');
+    const h = el('h1', '', '90 günlük planını çıkaralım');
     h.style.fontSize = 'clamp(26px,6vw,36px)';
-    const p = el('p', 'muted', '31 kısa soru, yaklaşık 6 dakika. Sonunda günündeki yükü ve alışkanlıklarını altı boyutta görürsün.');
+    const p = el('p', 'muted', 'Kısa tanışma (yaş, meslek, yaşam) + 31 soru + üç motivasyon cümlesi — yaklaşık 8 dakika. Sonunda yaşam kodunu ve sana özel 90 günlük eylem planını görürsün.');
     p.style.maxWidth = '440px';
     const note = el('p', 'small muted', 'Bu bir tanı, kişilik testi veya başarı puanı değil. Yanıtların bir başlangıç fotoğrafı — ve her zaman değiştirilebilir.');
     note.style.maxWidth = '440px';
@@ -70,10 +184,10 @@ export function assessView({ app, navigate, threads }) {
     cb.style.cssText = 'width:20px;height:20px;accent-color:var(--violet);margin-top:3px';
     consentRow.append(cb, el('span', 'small', '18 yaşından büyüğüm; verilerimin yalnızca bu cihazda saklandığını anladım.'));
 
-    const start = btn('btn block', hasResult ? 'Yeniden değerlendir' : (Object.keys(draft).length ? 'Kaldığım yerden devam' : 'Başla (6 dk)'), () => {
+    const start = btn('btn block', hasResult ? 'Yeniden değerlendir' : (Object.keys(draft).length ? 'Kaldığım yerden devam' : 'Başla (~8 dk)'), () => {
       if (!cb.checked) { toast('Devam etmek için kutucuğu işaretle.'); return; }
       store.update((s) => { s.axiom.consent = true; }, 'assess');
-      mode = 'quiz';
+      mode = Object.keys(draft).length ? 'quiz' : 'profil';
       render();
     });
     start.style.maxWidth = '380px';
@@ -87,8 +201,7 @@ export function assessView({ app, navigate, threads }) {
   function renderQuestion() {
     const q = AXI_QUESTIONS[idx];
     const sectionTitle = AXI_SECTIONS[q.section] || q.section;
-    threads?.setMode(idx < 10 ? 'knot' : idx < 20 ? 'loosen' : 'line');
-
+    
     const head = el('div');
     head.append(el('div', 'eyebrow', `${sectionTitle} · ${idx + 1} / ${AXI_QUESTIONS.length}`));
     stack.append(head);
@@ -201,6 +314,10 @@ export function assessView({ app, navigate, threads }) {
       saveDraft(); render();
       return;
     }
+    mode = 'motiv'; motivIdx = 0; render();
+  }
+
+  function computeResult() {
     const result = assess(draft);
     store.update((s) => {
       s.axiom.answers = { ...draft };
@@ -217,8 +334,7 @@ export function assessView({ app, navigate, threads }) {
   }
 
   function renderResult() {
-    threads?.setMode('rhythm');
-    const s = store.state;
+        const s = store.state;
     const a = s.axiom.assessment;
     if (!a) { mode = 'intro'; render(); return; }
     axi.set('celebrate', { revertMs: 1100 });
@@ -298,16 +414,19 @@ export function assessView({ app, navigate, threads }) {
     idCard.append(idInput, idRow);
     stack.append(idCard);
 
-    /* plan önerisi */
+    /* 90 günlük plan CTA */
     const L = a.L || 21;
     const planCard = el('div', 'card dim');
     planCard.style.color = 'var(--ink)';
-    planCard.append(el('div', 'eyebrow', 'ÖNERİLEN BAŞLANGIÇ'),
-      el('p', '', `Boşalt fazı için önerilen süre: ${L} gün.` + (L === 21 ? ' 21 günlük protokolle birebir örtüşüyor.' : ' İstersen 21 günlük protokolü kendi temposunda kullanabilirsin.')),
+    planCard.append(el('div', 'eyebrow', '90 GÜNLÜK PLANIN HAZIR'),
+      el('p', '', `Boşalt ${L} gün · Kodla 63. güne kadar · Sabitle 64–90. Cevaplarından kişisel eylem planın çıkarıldı.`),
       el('p', 'small muted', 'Bu bir çalışma planı; biyolojik bir zorunluluk veya garanti değil.'));
-    const goP = btn('btn small-btn', 'Protokole başla', () => navigate('/protokol'));
-    goP.style.marginTop = '10px';
-    planCard.append(goP);
+    const goPlan = btn('btn small-btn', 'Planımı gör', () => navigate('/plan'));
+    const goP = btn('btn ghost small-btn', '21 günlük protokol (ayrı)', () => navigate('/protokol'));
+    const row = el('div', 'row');
+    row.style.marginTop = '10px';
+    row.append(goPlan, goP);
+    planCard.append(row);
     stack.append(planCard);
 
     const redo = btn('btn quiet', 'Yanıtlarımı gözden geçir / yeniden başla', () => {
@@ -368,3 +487,4 @@ export function assessView({ app, navigate, threads }) {
   render();
   return null;
 }
+

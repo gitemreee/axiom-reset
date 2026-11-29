@@ -49,6 +49,28 @@ Son güncelleme: 29 Kas 2026.
   yönlendir (0.21.5 vitest için, 0.25.12 vite build için) ya da depoyu kısa
   bir yola klonla — GitHub'dan taze klonda sorun yok.
 
+## Android / Ücretli Uygulama Yol Haritası (30 Kas 2026 — kullanıcı kararı)
+
+Hedef: BetterMe tarzı, sade ve profesyonel, **ücretli Android uygulaması**.
+Aşamalar:
+
+1. **PWA temeli (bu depoda hazır):** manifest + ikonlar + service worker →
+   telefona kurulabilir, tam ekran, çevrimdışı açılır.
+2. **Android paketi:** iki yol — (a) Bubblewrap/TWA: PWA'yı Play Store paketine
+   sarar, en hızlı yol; (b) **Capacitor** (önerilen): WebView + native köprü —
+   **yerel bildirim + bildirim sesi + günlük görev hatırlatmaları** için
+   `@capacitor/local-notifications` kullanılır (sunucu gerekmez; plan verisi
+   cihazda olduğundan 90 günlük bildirim takvimi cihazda kurulur).
+3. **Hesap + panel (en son):** kullanıcı kaydı/girişi sunucu ister (ör.
+   Supabase/kendi API). Canlı sitede hazır ama kapalı bir cloud-repo arayüzü
+   var (bkz. CANLI-SITE.md). Giriş geldiğinde veriler localStorage'dan hesaba
+   taşınır (mevcut export/import altyapısı taşıma yolu).
+4. **Ödeme:** Play Billing (abonelik veya tek seferlik). Paywall yerleşimi:
+   plan önizlemesi ücretsiz, tam plan + günlük takip ücretli (BetterMe kalıbı;
+   karanlık kalıplar yok — docs/research/onboarding-ux.md §6).
+5. Sadelik ilkesi: ana gezinme 5 sekmeyi geçmez; süsleme yalnız karşılama ve
+   kutlama anlarında; soru ekranları tamamen sade.
+
 ## Durum / yapılacaklar
 
 - [x] Araştırma (BetterMe UX, davranış bilimi, canlı site, prototip incelemesi)

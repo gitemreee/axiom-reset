@@ -20,9 +20,9 @@ export function getThreads() { return threads; }
 function navItems() {
   return [
     { path: '/bugun', label: 'Bugün', ic: 'sun' },
-    { path: '/protokol', label: 'Protokol', ic: 'map' },
-    { path: '/kesif', label: 'Keşif', ic: 'compass' },
-    { path: '/nefes', label: 'Nefes', ic: 'wind' },
+    { path: '/plan', label: 'Plan', ic: 'map' },
+    { path: '/protokol', label: '21 Gün', ic: 'spark' },
+    { path: '/axi', label: 'AXI', ic: 'heart' },
     { path: '/daha', label: 'Daha', ic: 'layers' }
   ];
 }
@@ -33,7 +33,7 @@ function buildNav(activePath) {
   for (const it of navItems()) {
     const b = btn('', '', () => navigate(it.path));
     b.append(icon(it.ic), el('span', '', it.label));
-    if (activePath === it.path || (it.path === '/daha' && ['/oyun', '/alan', '/yolculuk', '/veri'].includes(activePath))) {
+    if (activePath === it.path || (it.path === '/daha' && ['/oyun', '/alan', '/yolculuk', '/veri', '/kesif', '/nefes'].includes(activePath))) {
       b.setAttribute('aria-current', 'page');
     }
     nav.append(b);
@@ -59,9 +59,10 @@ export function makeScene({ light = false, mode = null, nav = true, wide = false
   scene.append(body);
   if (nav) scene.append(buildNav(activePath));
   if (canvas) {
-    canvas.style.opacity = light ? '0' : '1';
+    // 'none' → süsleme yok: sade, profesyonel zemin (soru ekranları vb.)
+    canvas.style.opacity = light || mode === 'none' ? '0' : '1';
     canvas.style.transition = 'opacity .4s';
-    if (mode && threads) threads.setMode(mode);
+    if (mode && mode !== 'none' && threads) threads.setMode(mode);
   }
   return { scene, body };
 }

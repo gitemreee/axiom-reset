@@ -11,6 +11,7 @@ import { AXI_QUESTIONS, AXI_SECTIONS, AXI_PROFILES, assessmentComplete } from '.
 import { assess } from '../logic/derive.js';
 import { crisisMatch } from '../logic/crisis.js';
 import { DISCLAIMERS, AXI_TAG } from '../content/strings.js';
+import { createBrainScene } from '../ui/neuro.js';
 
 export function assessView({ app, navigate, threads }) {
   const { scene, body } = makeScene({ light: false, mode: 'loosen', nav: true, activePath: '/kesif' });
@@ -243,6 +244,20 @@ export function assessView({ app, navigate, threads }) {
     }
     wrap.append(el('p', 'small muted', 'Bu bir çalışma adı ve yanıt deseni — kişilik tanısı değil. Değişebilir; sen değiştirirsin.'));
     stack.append(wrap);
+
+    /* neon beyin — sembolik düzen ↔ gürültü görseli */
+    const brainWrap = el('div', 'canvas-wrap');
+    brainWrap.style.height = 'clamp(200px,36vw,280px)';
+    const brainCv = el('canvas');
+    brainCv.setAttribute('role', 'img');
+    const orderVal = Math.round(a.derived.ritimEtkin ?? 50);
+    const chaosVal = Math.round(a.scores.yuk ?? 50);
+    brainCv.setAttribute('aria-label', `Sembolik zihin görseli: düzen tarafı ritim-eşleme öz değerlendirmeni (${orderVal}/100), gürültü tarafı yük öz değerlendirmeni (${chaosVal}/100) yansıtır. Ölçüm değildir.`);
+    brainWrap.append(brainCv);
+    stack.append(brainWrap);
+    createBrainScene(brainCv, () => ({ order: orderVal / 100, chaos: chaosVal / 100 }));
+    stack.append(el('p', 'small muted',
+      `Soldaki düzen, yanıtlarındaki ritim ve eşlemeden (${orderVal}/100); sağdaki gürültü, yük puanından (${chaosVal}/100) besleniyor. Ortadaki kristal, senin yazacağın kimlik cümlesinin yeri. Bu bir beyin ölçümü değil — öz değerlendirmenin sembolik hâli.`));
 
     /* radar */
     const cw = el('div', 'canvas-wrap');

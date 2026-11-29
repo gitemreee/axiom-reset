@@ -6,6 +6,7 @@
 import { el, btn, toast, setInputValue, charCount } from '../ui/dom.js';
 import { makeScene, buildTopbar } from '../app/app.js';
 import { store } from '../app/store.js';
+import { createGraphScene } from '../ui/neuro.js';
 
 const FORCES = [
   { key: 'anti', title: 'Anti-vizyon', eyebrow: 'RİSKTE OLAN', cls: 'risk', hint: 'Kaybedersen ne olur? Reddettiğin hayat.' },
@@ -33,6 +34,51 @@ export function gameView({ app, navigate }) {
   h.style.cssText = 'font-size:clamp(26px,6vw,34px);margin-top:6px';
   head.append(h, el('p', 'small muted', 'Altı bileşen dikkatini koruyan iç içe halkalar gibidir. XP isteğe bağlı bir oyun katmanı; değerini ölçmez.'));
   stack.append(head);
+
+  /* Zihin haritası — neon ağ (küme parlaklığı = alan doluluğu; ölçüm değil) */
+  const CLUSTER_COLORS = [
+    [217, 160, 95],   // anti — kehribar
+    [124, 108, 240],  // vizyon — menekşe
+    [110, 150, 235],  // yıl — mavi
+    [226, 112, 112],  // ay — kırmızı
+    [120, 220, 170],  // günlük — nane
+    [207, 197, 255]   // kurallar — ışık
+  ];
+  function clusterData() {
+    const s = store.state;
+    return FORCES.map((f, i) => {
+      let intensity = (s.fields[f.key] || '').trim() ? 0.85 : 0.32;
+      if (f.key === 'daily') {
+        const qs = s.quests || [];
+        if (qs.length) intensity = 0.35 + 0.65 * (qs.filter(q => q.done).length / qs.length);
+      }
+      return { color: CLUSTER_COLORS[i], intensity, label: f.title };
+    });
+  }
+  const mapCard = el('article', 'card');
+  mapCard.style.cssText = 'background:#121022;border-color:#2b2546;color:var(--text-on-dark)';
+  const mapHead = el('div', 'card-head');
+  mapHead.append(el('h3', '', 'Zihin haritan'), el('span', 'pill dark', 'Sembolik'));
+  mapCard.append(mapHead);
+  const mapWrap = el('div', 'canvas-wrap');
+  mapWrap.style.height = 'clamp(240px,40vw,340px)';
+  const mapCanvas = el('canvas');
+  mapCanvas.setAttribute('role', 'img');
+  mapCanvas.setAttribute('aria-label', 'Altı bileşenin doluluğunu gösteren sembolik ağ görseli');
+  mapWrap.append(mapCanvas);
+  mapCard.append(mapWrap);
+  const legend = el('div', 'row');
+  legend.style.cssText = 'gap:8px;margin-top:12px;flex-wrap:wrap';
+  FORCES.forEach((f, i) => {
+    const chip = el('span', 'small', f.title);
+    chip.style.cssText = `font-size:11px;color:rgb(${CLUSTER_COLORS[i].join(',')})`;
+    legend.append(chip);
+  });
+  mapCard.append(legend,
+    el('p', 'small', 'Küme parlaklığı o alana yazdıklarının doluluğunu yansıtır — psikolojik ya da nörolojik bir ölçüm değildir.'));
+  mapCard.lastChild.style.cssText = 'color:#a79fc4;margin-top:8px';
+  stack.append(mapCard);
+  const graphScene = createGraphScene(mapCanvas, clusterData);
 
   /* Sibernetik döngü */
   const loopCard = el('article', 'card dim');
@@ -151,9 +197,13 @@ export function gameView({ app, navigate }) {
     const s = store.state;
     for (const [key, ta] of areas) setInputValue(ta, s.fields[key] || '');
     renderQuests();
+    graphScene.redraw();
   }
 
   refresh();
-  const unsub = store.subscribe((scope) => { if (scope === 'sync' || scope === 'day') refresh(); });
-  return () => unsub();
+  const unsub = store.subscribe((scope) => {
+    if (scope === 'sync' || scope === 'day') refresh();
+    else if (scope === 'fields' || scope === 'quests') graphScene.redraw();
+  });
+  return () => { unsub(); graphScene.destroy(); };
 }

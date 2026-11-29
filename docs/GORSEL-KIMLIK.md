@@ -42,6 +42,21 @@ Kural: Kullanıcı verisinden gelen görsel (altı boyut haritası, gün takvimi
 sahne animasyonu AYRI etiketlenir. Veri yoksa kişiselmiş gibi grafik çizilmez.
 "Beynin %42 değişti" tarzı hiçbir iddia görselleştirilmez.
 
+## Neon nöro katmanı (29 Kas 2026 eklendi)
+
+Kullanıcının verdiği stil referansları (`assets/ref/stil-*.jpg`): neon ağ grafı,
+iki yarımküreli neon beyin, iki ışıklı siluet + bağ ipliği. Bu dil üç gerçek
+zamanlı Canvas sahnesi olarak uygulanır (`src/ui/neuro.js`), video değil:
+
+| Sahne | Kullanım | Veri eşlemesi |
+|---|---|---|
+| `graph` kümeli ağ | Hayat oyunu "zihin haritası": 6 küme = 6 bileşen | Küme parlaklığı = o alanın doluluğu (gerçek kullanıcı verisi, etikette yazar) |
+| `brain` iki yarımküre | Değerlendirme sonucu: düzen ↔ gürültü | Sol düzen = ritimEtkin/100, sağ gürültü = yük/100 — öz değerlendirme; ölçüm DEĞİL |
+| `bond` siluet + iplik | Anti-vizyon ↔ vizyon günleri (protokol 4,5,7,8,14) ve oyun | Dekoratif; veri iddiası yok |
+
+Kurallar aynı: "beynin değişti" gibi iddialar yasak; beyin görseli sembolik ve
+altında açıkça yazar. dpr ≤ 2, görünmeyince durur, reduced-motion'da statik kare.
+
 ## AXI karakteri
 
 Mevcut "gülümseyen mor top"dan, **nefes alan bir ışık çekirdeği**ne evrilir:

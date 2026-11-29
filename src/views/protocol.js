@@ -10,6 +10,7 @@ import { store } from '../app/store.js';
 import { localDay, axDay } from '../logic/journey.js';
 import { DAYS21, PHASES21, INTERRUPTS21, day21, phase21 } from '../content/protocol21.js';
 import { AXI_TAG } from '../content/strings.js';
+import { createBondScene } from '../ui/neuro.js';
 
 export function protocolView({ app, navigate, threads }) {
   const s0 = store.state;
@@ -112,6 +113,18 @@ function renderDay({ app, navigate, threads }) {
     nxt.disabled = viewing >= Math.min(rawDay, 21);
     navRow.append(prev, nxt);
     stack.append(navRow);
+
+    /* Anti-vizyon ↔ vizyon günlerinde bağ sahnesi */
+    if ([4, 5, 7, 8, 14].includes(viewing)) {
+      const bondWrap = el('div', 'canvas-wrap');
+      bondWrap.style.cssText = 'height:clamp(160px,30vw,220px);margin:4px 0';
+      const bondCv = el('canvas');
+      bondCv.setAttribute('role', 'img');
+      bondCv.setAttribute('aria-label', 'İki silüet arasında ışıklı bir bağ: bugünkü sen ve olmayı denediğin sen. Sembolik görsel.');
+      bondWrap.append(bondCv);
+      stack.append(bondWrap);
+      createBondScene(bondCv);
+    }
 
     /* AXI + soru */
     const axi = createAxi({ size: 56 });

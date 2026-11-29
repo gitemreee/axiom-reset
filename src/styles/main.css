@@ -160,14 +160,35 @@ textarea:focus,input:focus{outline:2px solid var(--violet);outline-offset:1px}
 
 /* ---------- AXI ---------- */
 .axi-wrap{display:grid;place-items:center;position:relative}
-.axi{width:var(--axi-size,92px);height:var(--axi-size,92px);position:relative;filter:drop-shadow(0 8px 30px #7c6cf04d)}
-.axi .core{position:absolute;inset:0;border-radius:53% 47% 49% 51%/51% 49% 53% 47%;
+.axi-wrap::after{content:'';width:46%;height:8px;border-radius:50%;background:#7c6cf033;
+  filter:blur(5px);margin-top:6px;animation:axi-shadow 5.2s ease-in-out infinite}
+@keyframes axi-shadow{0%,100%{transform:scaleX(1);opacity:.8}50%{transform:scaleX(.82);opacity:.45}}
+.axi{width:var(--axi-size,92px);height:var(--axi-size,92px);position:relative;
+  filter:drop-shadow(0 10px 34px #7c6cf05e);
+  animation:axi-float 5.2s ease-in-out infinite}
+@keyframes axi-float{0%,100%{transform:translateY(0) rotate(-1.2deg)}50%{transform:translateY(-7%) rotate(1.2deg)}}
+.axi .core{position:absolute;inset:0;overflow:hidden;border-radius:53% 47% 49% 51%/51% 49% 53% 47%;
   background:radial-gradient(circle at 32% 26%,#e4dcff 0%,#a893f2 38%,#7c6cf0 68%,#5b4bc0 100%);
-  animation:axi-breathe 6s ease-in-out infinite}
-.axi .eye{position:absolute;top:42%;width:7%;height:9%;border-radius:50%;background:#241b3e;transition:all .3s}
+  animation:axi-breathe 6s ease-in-out infinite, axi-morph 9s ease-in-out infinite}
+@keyframes axi-breathe{0%,100%{scale:1}50%{scale:1.04}}
+@keyframes axi-morph{
+  0%,100%{border-radius:53% 47% 49% 51%/51% 49% 53% 47%}
+  33%{border-radius:48% 52% 54% 46%/53% 46% 50% 54%}
+  66%{border-radius:52% 48% 46% 54%/47% 54% 48% 52%}}
+/* iç ışık akışı — yaşam kodu iplikleri */
+.axi .core::before{content:'';position:absolute;inset:-28%;
+  background:
+    radial-gradient(34% 26% at 30% 64%,#cfc5ff3d 0%,transparent 70%),
+    radial-gradient(30% 42% at 72% 32%,#ffffff2a 0%,transparent 72%),
+    radial-gradient(44% 30% at 56% 78%,#9b86f04d 0%,transparent 70%);
+  animation:axi-current 11s linear infinite}
+@keyframes axi-current{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+.axi .eye{position:absolute;top:42%;width:7%;height:9%;border-radius:50%;background:#241b3e;
+  transition:all .3s;animation:axi-blink 4.6s infinite, axi-gaze 8s ease-in-out infinite}
 .axi .eye.l{left:33%}.axi .eye.r{right:33%}
+@keyframes axi-blink{0%,93%,100%{scale:1 1}95.5%{scale:1 .08}98%{scale:1 1}}
+@keyframes axi-gaze{0%,42%,100%{translate:0 0}48%,62%{translate:16% -8%}68%{translate:0 0}}
 .axi .shine{position:absolute;left:18%;top:14%;width:26%;height:15%;border-radius:50%;background:#ffffff52;transform:rotate(-28deg)}
-@keyframes axi-breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.035)}}
 .axi[data-state=greet] .core{animation:axi-greet .7s var(--ease)}
 @keyframes axi-greet{0%{transform:translateY(8px) scale(.92);filter:brightness(.9)}60%{transform:translateY(-4px) scale(1.05);filter:brightness(1.2)}100%{transform:none}}
 .axi[data-state=listen] .eye{height:11%;}
@@ -255,6 +276,15 @@ details.fold summary::-webkit-details-marker{display:none}
 details.fold summary::after{content:'+';font-size:22px;color:var(--ink-soft)}
 details.fold[open] summary::after{content:'−'}
 
+/* ---------- plan görselleri ---------- */
+.plan-fig{margin:14px 0 0}
+.plan-fig img{display:block;width:100%;border-radius:16px;background:#0f0d1a}
+.plan-fig figcaption{font-size:12px;color:var(--ink-soft);margin-top:7px;line-height:1.6}
+.axi-hero{width:min(240px,60vw);margin:0 auto}
+.axi-hero img{display:block;width:100%;border-radius:50%;
+  box-shadow:0 18px 60px #7c6cf052, inset 0 0 0 1px #ffffff14;
+  animation:axi-float 5.2s ease-in-out infinite}
+
 /* ---------- yazdırma (90 günlük plan PDF) ---------- */
 @media print{
   body{background:white;color:#211d35}
@@ -263,6 +293,8 @@ details.fold[open] summary::after{content:'−'}
   .scene-body{width:100%;max-width:none;padding:0 6mm 6mm}
   .plan-section{break-inside:avoid;border:1px solid #ddd;border-radius:10px;margin-bottom:6mm;box-shadow:none}
   .plan-section .canvas-wrap{display:none}
+  .plan-fig img{print-color-adjust:exact;-webkit-print-color-adjust:exact;border-radius:8px}
+  .plan-fig figcaption{color:#666}
   .card.dim{background:#f4f2fa}
   .pill{border:1px solid #ccc;background:white;color:#211d35;print-color-adjust:exact;-webkit-print-color-adjust:exact}
   .daily-row{border-color:#e3e3e3}

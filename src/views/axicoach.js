@@ -11,6 +11,7 @@ import { store } from '../app/store.js';
 import { localDay, axDay, phaseFor } from '../logic/journey.js';
 import { MENTOR_TOPICS, AXI_TAG, RETURN_COPY, DISCLAIMERS } from '../content/strings.js';
 import { buildPlan90 } from '../logic/plan90.js';
+import axiPortrait from '../assets/img/axi-portrait.webp';
 
 export function axiCoachView({ app, navigate, threads }) {
   const { scene, body } = makeScene({ light: false, mode: 'breath', nav: true, activePath: '/axi' });
@@ -59,7 +60,14 @@ export function axiCoachView({ app, navigate, threads }) {
     opening = `${name}henüz 90 günlük planın yok. İstersen önce kısa tanışma + 31 soruyla planını çıkaralım — ben eşlik ederim.`;
   }
 
-  stack.append(axi.root, axiSpeech(opening, { tag: AXI_TAG }));
+  // Yüksek çözünürlüklü AXI portresi (Higgsfield) — canlı orb ile aynı karakter
+  const hero = el('div', 'axi-hero');
+  const heroIm = document.createElement('img');
+  heroIm.src = axiPortrait;
+  heroIm.alt = 'AXI — menekşe ışıktan rehber';
+  hero.append(heroIm);
+  axi.root.hidden = true; // bu sayfada portre öne çıkar; orb diğer sahnelerde
+  stack.append(hero, axi.root, axiSpeech(opening, { tag: AXI_TAG }));
 
   if (!a.assessment) {
     stack.append(btn('btn', 'Planımı oluştur (~8 dk)', () => navigate('/kesif')));

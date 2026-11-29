@@ -10,6 +10,26 @@ import { buildPlan90 } from '../logic/plan90.js';
 import { localDay } from '../logic/journey.js';
 import { AXI_PROFILES } from '../logic/questions.js';
 import { createBrainScene } from '../ui/neuro.js';
+import dnaHero from '../assets/img/dna-hero.webp';
+import brainSchema from '../assets/img/brain-schema.webp';
+import phasePath from '../assets/img/phase-path.webp';
+import bondImg from '../assets/img/bond.webp';
+import codeSpiral from '../assets/img/code-spiral.webp';
+
+/** Plan görseli — sembolik olduğu alt yazıyla belirtilir. */
+function heroImg(src, alt, caption) {
+  const wrap = document.createElement('figure');
+  wrap.className = 'plan-fig';
+  const im = document.createElement('img');
+  im.src = src; im.alt = alt; im.loading = 'lazy'; im.decoding = 'async';
+  wrap.append(im);
+  if (caption) {
+    const cap = document.createElement('figcaption');
+    cap.textContent = caption;
+    wrap.append(cap);
+  }
+  return wrap;
+}
 
 function fmtDate(iso) {
   if (!iso) return '';
@@ -89,6 +109,8 @@ export function planView({ app, navigate }) {
     c.append(h, el('h2', '', '90 Günlük RESET Planı'));
     c.lastChild.style.cssText = 'color:var(--violet-deep);margin-top:4px';
     p(c, 'Yeni olan, ancak açılmış alana kurulur.', 'muted');
+    c.append(heroImg(dnaHero, 'Karmaşadan düzene geçen ışıktan DNA sarmalı — sembolik görsel',
+      'Bu sarmal bir benzetme: soldaki karmaşa bugünkü yük, sağdaki düzen 90 günlük ritim. Genlerinle ilgisi yok.'));
     const grid = el('div', 'row wrap');
     grid.style.cssText = 'gap:10px;margin-top:16px';
     const chips = [
@@ -130,6 +152,7 @@ export function planView({ app, navigate }) {
   /* 2 — Yaşam kodun ne diyor */
   {
     const c = section('YAŞAM KODUN NE DİYOR', plan.code?.title || (AXI_PROFILES[a.assessment.derived.profile]?.name || ''));
+    c.append(heroImg(codeSpiral, 'Altı işaretli ışık spirali — yaşam kodu diyagramı (sembolik)'));
     const g = el('div', 'grid2');
     g.style.marginTop = '12px';
     const b1 = el('div', 'card dim'); b1.append(el('div', 'eyebrow', 'ŞU ANKİ CÜMLE'), el('p', '', '“' + (plan.code?.runningCode || '') + '”'));
@@ -153,14 +176,8 @@ export function planView({ app, navigate }) {
   /* 4 — Yaşam kodu haritası + sembolik beyin */
   {
     const c = section('YAŞAM KODU HARİTASI', 'Altı alanda puanın');
-    const brainWrap = el('div', 'canvas-wrap');
-    brainWrap.style.cssText = 'height:200px;background:#121022;border-radius:16px';
-    const cv = el('canvas');
-    cv.setAttribute('role', 'img');
-    cv.setAttribute('aria-label', 'Sembolik zihin görseli');
-    brainWrap.append(cv);
-    c.append(brainWrap);
-    createBrainScene(cv, () => ({ order: (a.assessment.derived.ritimEtkin || 50) / 100, chaos: (a.assessment.scores.yuk || 50) / 100 }));
+    c.append(heroImg(brainSchema, 'Neon beyin şeması: düzenli yeşil yarımküre, dağınık kehribar yarımküre, merkezde mor kristal — sembolik',
+      'Yeşil taraf kurduğun düzen, kehribar taraf gürültü, kristal senin yazacağın kimlik cümlesi. Beyin ölçümü değil; benzetme.'));
     const dims = plan.map?.comments || {};
     const list = el('div');
     list.style.marginTop = '12px';
@@ -210,6 +227,7 @@ export function planView({ app, navigate }) {
   /* 7 — Faz takvimi */
   {
     const c = section('FAZ TAKVİMİ', 'Boşalt · Kodla · Sabitle');
+    c.append(heroImg(phasePath, 'Üç perdelik ışık yolu: karmaşa, tek hat ve ritim, sakin yörünge — sembolik'));
     const ms = el('div', 'row wrap');
     ms.style.cssText = 'gap:8px;margin-top:10px';
     for (const m of plan.calendar?.milestones || []) {
@@ -286,6 +304,7 @@ export function planView({ app, navigate }) {
   {
     const m = plan.motivation || {};
     const c = section('MOTİVASYON · KENDİ CÜMLELERİN', 'Bunları sen yazdın; sana geri okuyorum');
+    c.append(heroImg(bondImg, 'Bir ışık ipliğiyle bağlı iki silüet: bugünkü sen ve olmayı denediğin sen — sembolik'));
     const qs = [['Neden şimdi başlamak istiyorsun?', m.m1], ['90 gün sonra değiştiğini kimin görmesini istersin?', m.m2], ['Hayatından ne çıksa en çok rahatlarsın?', m.m3]];
     for (const [q, ans] of qs) {
       if (!ans) continue;

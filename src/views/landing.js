@@ -1,10 +1,12 @@
 /**
- * Açılış sayfası — dört bölümlük scroll hikâyesi + tanıtım:
- *   1 Kahraman   : piksel ikonlardan kendini kuran "Kendine yer aç." (lp/hero.js)
+ * Açılış sayfası — dört bölümlük scroll hikâyesi + uzun tanıtım:
+ *   1 Kahraman   : piksel ikonlardan kendini kuran "Kendine yer aç.", arkada dönen cam pusula,
+ *                  başlık kurulunca AXI el sallayarak girer (lp/hero.js, lp/axihi.js)
  *   2 Hikâye     : yük kartları → yığın → ters dönüp adım olur → çark (RESET) ve
  *                  ortadan büyüyen yükseliş haritası, zirve bayrağına zoom (lp/story.js)
  *   3 Manifesto  : koyu yeşil, yana kayan tek cümle (lp/manifesto.js)
- *   4 Tanıtım    : AXIOM nedir · RESET kuramı · programlar · AXI · başlangıç
+ *   4 Tanıtım    : AXIOM hakkında · RESET Kanunu · değişim galerisi · makale ·
+ *                  programlar · AXI · başlangıç · altbilgi (lp/articles.js, gallery.js, footer.js)
  * Tek rAF döngüsü; masaüstünde (ince imleç) okunan scroll yumuşatılır, tekerlek ele geçirilmez.
  * reduced-motion / no-fx: her şey son hâliyle, uzun scroll yükseklikleri olmadan.
  */
@@ -12,25 +14,24 @@ import { el, btn } from '../ui/dom.js';
 import { makeScene } from '../app/app.js';
 import { store } from '../app/store.js';
 import { IMG } from '../ui/character.js';
+import { logoLockup } from '../ui/logo.js';
 import { programCard } from './onboarding.js';
 import { DISCLAIMERS } from '../content/strings.js';
 import { createHero } from './lp/hero.js';
 import { createStory } from './lp/story.js';
 import { createManifesto } from './lp/manifesto.js';
+import { buildAbout, buildReset, buildScience } from './lp/articles.js';
+import { buildGallery } from './lp/gallery.js';
+import { buildFooter } from './lp/footer.js';
 import compassWebm from '../assets/video/compass-loop.webm';
 import compassMp4 from '../assets/video/compass-loop.mp4';
 import compassPoster from '../assets/video/compass-poster.webp';
+import axiWebm from '../assets/video/axi-wave.webm';
+import axiMp4 from '../assets/video/axi-wave.mp4';
+import axiPoster from '../assets/video/axi-wave.webp';
 
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const frameK = (w, dt) => 1 - (1 - w) ** (dt / 16.67);
-
-const RESET = [
-  ['R', 'Röntgen', 'Önce fotoğraf çekilir. Otuz bir soruluk değerlendirme, günündeki yükü ve alışkanlıklarını altı boyutta önüne serer.'],
-  ['E', 'Eksilt', 'Yeni bir şey eklemeden önce yük azaltılır. Her gün tek bir fazlalığı bırakır, kendine alan açarsın.'],
-  ['S', 'Seç', 'Başkalarının ölçüsü bir kenara konur. Kendine ait, tek cümlelik bir yön seçersin.'],
-  ['E', 'Eşle', 'Yeni alışkanlığın, günündeki sabit bir âna bağlanır. Böylece iradene değil, düzenine yaslanırsın.'],
-  ['T', 'Tekrarla', 'Seçtiğin adımı küçük hâliyle her gün tekrar edersin. Doksanıncı günde yeniden ölçer, farkı kendin görürsün.']
-];
 
 function measure() {
   const W = innerWidth, H = innerHeight;
@@ -55,28 +56,8 @@ function section(eyebrow, title, cls = '') {
   return s;
 }
 
-function buildInfo(go) {
+function buildInfo(go, gallery) {
   const wrap = el('div', 'lp-rest');
-
-  const what = section('AXIOM NEDİR?', 'Tek bir doğrudan yola çıkan bir yöntem.', 'lp-what');
-  what.append(
-    el('p', 'lp-body', 'Aksiyom, kanıt gerektirmeyen başlangıç doğrusu demektir. AXIOM’un bütün yöntemi tek cümlelik bir aksiyomun üzerine kuruludur:'),
-    el('div', 'lp-formula', 'ALAN = KAPASİTE − YÜK'),
-    el('p', 'lp-body', 'Değişemiyorsan tembel olduğun için değil, günün dolu olduğu için değişemiyorsun. Yeni bir hayat, dolu bir güne sığmaz. Bu yüzden AXIOM işe bir şey ekleyerek değil, önce yer açarak başlar.'),
-    el('p', 'small muted', 'Bu bir düşünme metaforudur; bilimsel bir ölçüm iddiası taşımaz.'));
-
-  const reset = section('RESET KURAMI NEDİR?', 'Beş harf, beş adım.');
-  reset.append(el('p', 'lp-body', 'RESET, bu aksiyomu günlük hayata çeviren çerçevedir. Adını, sırayla attığın beş adımın baş harflerinden alır:'));
-  const letters = el('article', 'card lp-letters');
-  for (const [letter, name, desc] of RESET) {
-    const row = el('div', 'lp-letter');
-    const tx = el('div');
-    tx.append(el('strong', '', name), el('p', '', desc));
-    row.append(el('b', '', letter), tx);
-    letters.append(row);
-  }
-  reset.append(letters,
-    el('p', 'small muted', 'RESET bir terapi ya da tanı aracı değildir; kendi hayatın üzerinde çalışan yapılandırılmış bir düşünme ve uygulama çerçevesidir.'));
 
   const progs = section('İKİ PROGRAM', 'Sana hangisi uygun?', 'lp-progs');
   const list = el('div', 'stack');
@@ -105,7 +86,7 @@ function buildInfo(go) {
     btn('btn block lp-cta', 'Başlayalım', go),
     el('p', 'small muted lp-center', DISCLAIMERS.data));
 
-  wrap.append(what, reset, progs, honest, close);
+  wrap.append(buildAbout(), buildReset(), gallery, buildScience(), progs, honest, close);
   return wrap;
 }
 
@@ -119,7 +100,7 @@ export function landingView({ app, navigate }) {
   /* sabit üst menü */
   const nav = el('header', 'lp-nav');
   const brand = btn('lp-brand', '', () => scrollTo({ top: 0, behavior: 'smooth' }), { 'aria-label': 'AXIOM — başa dön' });
-  brand.append(el('span', 'mark'), document.createTextNode('AXIOM'));
+  brand.append(logoLockup(26));
   const navCta = btn('lp-navbtn', 'Giriş', go);
   nav.append(brand, navCta);
 
@@ -131,12 +112,15 @@ export function landingView({ app, navigate }) {
   const hero = createHero({
     still,
     media: { webm: compassWebm, mp4: compassMp4, poster: compassPoster },
+    axiMedia: { webm: axiWebm, mp4: axiMp4, poster: axiPoster },
     onLearn: () => scrollTo({ top: storyTop + 0.09 * (storyH - S.H), behavior: 'smooth' })
   });
   story.section.prepend(hero.root);
   const mani = createManifesto({ IMG });
-  const info = buildInfo(go);
-  body.append(nav, story.section, mani.section, info);
+  const gallery = buildGallery({ still });
+  const info = buildInfo(go, gallery.section);
+  const footer = buildFooter();
+  body.append(nav, story.section, mani.section, info, footer);
 
   function applySizes() {
     S = measure();
@@ -161,15 +145,16 @@ export function landingView({ app, navigate }) {
 
   if (still) {
     body.classList.add('lp-still');
+    nav.classList.add('solid');
     hero.skip();
     story.freeze();
     mani.revealAll();
-    return () => { removeEventListener('resize', applySizes); io.disconnect(); };
+    return () => { removeEventListener('resize', applySizes); io.disconnect(); hero.cleanup(); gallery.cleanup(); };
   }
 
   const fine = matchMedia('(pointer: fine)').matches;
   const t0 = performance.now();
-  let last = t0, sy = scrollY, raf = 0, dark = false;
+  let last = t0, sy = scrollY, raf = 0, dark = false, solid = false;
 
   const loop = (now) => {
     raf = requestAnimationFrame(loop);
@@ -191,6 +176,8 @@ export function landingView({ app, navigate }) {
 
     const d = (p > 0.985 || sy + S.navH >= maniTop) && sy + S.navH < maniTop + maniH;
     if (d !== dark) { dark = d; nav.classList.toggle('dark', d); }
+    const sd = sy + S.navH >= maniTop + maniH;
+    if (sd !== solid) { solid = sd; nav.classList.toggle('solid', sd); }
   };
   raf = requestAnimationFrame(loop);
 
@@ -198,5 +185,7 @@ export function landingView({ app, navigate }) {
     cancelAnimationFrame(raf);
     removeEventListener('resize', applySizes);
     io.disconnect();
+    hero.cleanup();
+    gallery.cleanup();
   };
 }

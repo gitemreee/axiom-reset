@@ -6,6 +6,7 @@
  */
 import { el, btn } from '../../ui/dom.js';
 import { PIXEL_ICONS, pixelSvg } from './pixels.js';
+import { createAxiHi } from './axihi.js';
 
 const WORD = [...'Kendine yer aç.'];
 const SERIF = new Set([8, 9, 10]); // "yer" — serif italik, yeşil
@@ -73,7 +74,7 @@ function createBgVideo(media, still) {
   };
 }
 
-export function createHero({ onLearn, media, still = false }) {
+export function createHero({ onLearn, media, axiMedia, still = false }) {
   const root = el('header', 'lp-hero2');
   const col = el('div', 'lp-hcol');
   const kicker = el('div', 'lp-kicker mono', 'AXIOM × RESET');
@@ -107,7 +108,8 @@ export function createHero({ onLearn, media, still = false }) {
   const leaf = el('div', 'lp-leaf');
   leaf.innerHTML = LEAF_SVG;
   const bg = createBgVideo(media, still);
-  root.append(bg.wrap, col, leaf);
+  const axi = createAxiHi({ media: axiMedia, still });
+  root.append(bg.wrap, col, axi.el, leaf);
 
   let S = null, shown = 0, measured = false, finished = false;
 
@@ -200,13 +202,29 @@ export function createHero({ onLearn, media, still = false }) {
       const n = Math.min(WORD.length, 1 + Math.floor((t - MORPH_AT) / STEP));
       if (n > shown) stepTo(n);
     }
+    if (t >= HERO_DONE_AT - 0.5) axi.enter();
     if (t > HERO_DONE_AT) finished = true;
+  }
+
+  /** AXI’nin yeri: düğme ile yelpaze arası ya da başlığın sağı. */
+  function placeAxi() {
+    if (!S) return;
+    const rr = root.getBoundingClientRect();
+    const cr = cta.getBoundingClientRect();
+    const hr = holder.getBoundingClientRect();
+    const fanTop = S.H * 0.86 + (S.mobile ? S.cw * 0.2 : 0) - S.cw * 0.66 - 6;
+    const wordW = letters.reduce((a, L) => a + L.w, 0);
+    axi.place({
+      ctaBottom: cr.bottom - rr.top, fanTop, midY: hr.top - rr.top + hr.height / 2,
+      contentW: Math.max(wordW, sub.offsetWidth), W: S.W, mobile: S.mobile
+    });
   }
 
   function resize(sizes) {
     S = sizes;
     measure();
     layout();
+    requestAnimationFrame(placeAxi);
   }
 
   /** Hareketsiz mod: son hâl. */
@@ -218,6 +236,8 @@ export function createHero({ onLearn, media, still = false }) {
     leaf.style.opacity = '0';
     finished = true;
     layout();
+    axi.showStill();
+    requestAnimationFrame(placeAxi);
   }
 
   /** Scroll'da başlık nav'a varmadan söner. */
@@ -227,9 +247,13 @@ export function createHero({ onLearn, media, still = false }) {
     const fs = S.hfs;
     const o = clamp((top - (navH + 0.55 * fs)) / (1.35 * fs));
     col.style.opacity = String(o);
-    bg.wrap.style.opacity = String(o);
-    bg.setVisible(o > 0.02);
+    axi.setOpacity(o);
+    // pusula: sayfa aşağı indikçe küçülür ve söner
+    const sh = clamp(-root.getBoundingClientRect().top / (S.H * 0.9));
+    bg.wrap.style.scale = String(1 - 0.5 * sh);
+    bg.wrap.style.opacity = String(clamp((1 - sh) / 0.45));
+    bg.setVisible(sh < 0.999);
   }
 
-  return { root, update, resize, skip, fade };
+  return { root, update, resize, skip, fade, cleanup: axi.cleanup };
 }

@@ -1,6 +1,7 @@
 /** Uygulama kabuğu: açık premium tema, hash router, alt gezinme, AXI balonu. */
 import { el, btn, icon } from '../ui/dom.js';
 import { mountAxiBubble } from '../ui/axibubble.js';
+import { logoMark } from '../ui/logo.js';
 import { store } from './store.js';
 
 const routes = new Map();
@@ -45,7 +46,7 @@ function buildNav(activePath) {
 export function buildTopbar() {
   const bar = el('header', 'topbar');
   const brand = btn('brand', '', () => navigate('/bugun'), { 'aria-label': 'AXIOM ana sayfa' });
-  brand.append(el('span', 'mark'), document.createTextNode('AXIOM'));
+  brand.append(logoMark(24), document.createTextNode('AXIOM'));
   const actions = el('div', 'top-actions');
   bar.append(brand, actions);
   return { bar, actions };

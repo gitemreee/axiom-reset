@@ -4,7 +4,6 @@
  * Sonuç bir tanı değil; başlangıç fotoğrafı. Kimlik cümlesi asla dayatılmaz.
  */
 import { el, btn, toast } from '../ui/dom.js';
-import { createAxi, axiSpeech } from '../ui/axi.js';
 import { makeScene, buildTopbar } from '../app/app.js';
 import { store } from '../app/store.js';
 import { AXI_QUESTIONS, AXI_SECTIONS, AXI_PROFILES, assessmentComplete } from '../logic/questions.js';
@@ -17,12 +16,13 @@ import { createBrainScene } from '../ui/neuro.js';
 /** Alım profili adımları (canlı sitedeki profil/degisim kalıbı). */
 const INTAKE = [
   { key: 'yas', q: 'Yaşın hangi aralıkta?', opts: [['18_24', '18–24'], ['25_34', '25–34'], ['35_44', '35–44'], ['45_54', '45–54'], ['55p', '55+']] },
-  { key: 'cinsiyet', q: 'Cinsiyetin?', opts: [['kadin', 'Kadın'], ['erkek', 'Erkek'], ['belirtmiyorum', 'Belirtmek istemiyorum']] },
-  { key: 'meslek', q: 'Günlerin çoğunlukla nasıl geçiyor?', opts: [['calisan', 'Bir işte çalışıyorum'], ['kendi_isi', 'Kendi işim / serbest'], ['ogrenci', 'Öğrenciyim'], ['evde', 'Evin düzeni bende'], ['arayis', 'Arayış / geçiş dönemi'], ['emekli', 'Emekliyim']] },
-  { key: 'yasam', q: 'Kiminle yaşıyorsun?', opts: [['yalniz', 'Yalnız'], ['partner', 'Partnerimle'], ['aile_cocuk', 'Ailemle / çocuklarla'], ['aile_ebeveyn', 'Ailemin yanında'], ['paylasimli', 'Paylaşımlı evde']] },
-  { key: 'sosyal', q: 'Sosyal hayatın temposu?', opts: [['yogun', 'Yoğun — takvim hep dolu'], ['dengeli', 'Dengeli'], ['sakin', 'Sakin — çoğu akşam bana ait']] }
+  { key: 'cinsiyet', q: 'Cinsiyetin?', opts: [['kadin', 'Kadın'], ['erkek', 'Erkek'], ['diger', 'Diğer'], ['soylemem', 'Söylemek istemiyorum']] },
+  { key: 'meslek', q: 'Ne iş yapıyorsun?', opts: [['ogrenci', 'Öğrenci'], ['ofis', 'Ofis çalışanı'], ['saha', 'Saha ya da vardiya işi'], ['kendi_isi', 'Kendi işim / serbest'], ['ev', 'Ev işleri ve bakım'], ['is_ariyor', 'İş arıyorum'], ['emekli', 'Emekli'], ['diger', 'Diğer']] },
+  { key: 'yasam', q: 'Kiminle yaşıyorsun?', opts: [['yalniz', 'Yalnız'], ['aile', 'Ailemle'], ['partner', 'Eşimle ya da sevgilimle'], ['ev_arkadasi', 'Ev arkadaşıyla']] },
+  { key: 'sosyal', q: 'İnsanlarla ne sıklıkla görüşüyorsun?', opts: [['nadir', 'Nadiren'], ['ayda', 'Ayda birkaç kez'], ['haftada', 'Haftada birkaç kez'], ['hergun', 'Hemen her gün']] }
 ];
-const DEGISIM = [['odak', 'Odak'], ['uretkenlik', 'Üretkenlik'], ['ogrenme', 'Öğrenme'], ['denge', 'Denge'], ['duzen', 'Düzen'], ['anlam', 'Anlam']];
+// Canlı sitedeki alan anahtarları (plan90 nextAreas bu anahtarlarla filtreler)
+const DEGISIM = [['is', 'İş ve kariyer'], ['beden', 'Beden ve sağlık'], ['para', 'Para'], ['iliskiler', 'İlişkiler'], ['ogrenme', 'Öğrenme ve üretme'], ['zihin', 'Zihin ve huzur']];
 const MOTIV = [
   { key: 'm1', q: 'Neden şimdi başlamak istiyorsun?', ph: 'Tek cümle yeter…' },
   { key: 'm2', q: '90 gün sonra değiştiğini kimin görmesini istersin?', ph: '"Ben göreyim yeterli" de olur…' },
@@ -48,7 +48,17 @@ export function assessView({ app, navigate, threads }) {
 
   function clampIdx(i) { return Math.max(0, Math.min(AXI_QUESTIONS.length - 1, i)); }
 
-  const axi = createAxi({ size: 64 });
+  /** Koyu panelde canlı nöro görsel — sembolik, ölçüm değil. */
+  function brainPanel({ order, chaos, label, h = 'clamp(160px,30vw,220px)' }) {
+    const wrap = el('div', 'canvas-wrap');
+    wrap.style.cssText = `height:${h};background:#123f31;border-radius:20px;overflow:hidden;width:100%`;
+    const cv = el('canvas');
+    cv.setAttribute('role', 'img');
+    cv.setAttribute('aria-label', label);
+    wrap.append(cv);
+    createBrainScene(cv, () => ({ order, chaos }));
+    return wrap;
+  }
 
   function saveDraft() {
     store.update((s) => {
@@ -64,6 +74,7 @@ export function assessView({ app, navigate, threads }) {
     if (mode === 'intro') renderIntro();
     else if (mode === 'profil') renderProfil();
     else if (mode === 'quiz') renderQuestion();
+    else if (mode === 'break') renderBreak();
     else if (mode === 'motiv') renderMotiv();
     else if (mode === 'name') renderName();
     else renderResult();
@@ -79,13 +90,12 @@ export function assessView({ app, navigate, threads }) {
     stack.append(rail);
     const qWrap = el('div', 'stack');
     qWrap.style.cssText = 'justify-items:center;text-align:center';
-    axi.set('listen');
-    const title = isDegisim ? 'Hangi alanlarda değişim istiyorsun?' : INTAKE[intakeIdx].q;
+    const title = isDegisim ? 'Neyi değiştirmek istiyorsun?' : INTAKE[intakeIdx].q;
     const qEl = el('h2', '', title);
     qEl.style.cssText = 'font-size:clamp(20px,5vw,26px);max-width:520px';
-    qWrap.append(axi.root, qEl);
-    if (!isDegisim) qWrap.append(el('p', 'small muted', 'Bu cevaplar yalnızca planını kişiselleştirmek için — cihazından çıkmaz.'));
-    else qWrap.append(el('p', 'small muted', 'Birden fazla seçebilirsin.'));
+    qWrap.append(qEl);
+    if (!isDegisim) qWrap.append(el('p', 'small muted', 'Bunlar puana girmez — planını sana göre hazırlamamıza yarar. Cihazından çıkmaz.'));
+    else qWrap.append(el('p', 'small muted', 'İstediğin kadar seç. Birazdan bunlardan biriyle başlayacağız.'));
     stack.append(qWrap);
 
     const list = el('div', 'choice-list');
@@ -128,10 +138,9 @@ export function assessView({ app, navigate, threads }) {
     stack.append(el('div', 'eyebrow', `SON ÜÇ SORU · ${motivIdx + 1} / 3`));
     const qWrap = el('div', 'stack');
     qWrap.style.cssText = 'justify-items:center;text-align:center';
-    axi.set('listen');
     const qEl = el('h2', '', m.q);
     qEl.style.cssText = 'font-size:clamp(20px,5vw,26px);max-width:520px';
-    qWrap.append(axi.root, qEl,
+    qWrap.append(qEl,
       el('p', 'small muted', 'Bu cümleleri planında sana geri okuyacağım — zor günler için.'));
     stack.append(qWrap);
     const ta = el('textarea');
@@ -149,10 +158,9 @@ export function assessView({ app, navigate, threads }) {
   function renderName() {
     const qWrap = el('div', 'stack');
     qWrap.style.cssText = 'justify-items:center;text-align:center';
-    axi.set('greet', { revertMs: 800 });
     const qEl = el('h2', '', 'Sana nasıl seslenelim?');
     qEl.style.cssText = 'font-size:clamp(20px,5vw,26px)';
-    qWrap.append(axi.root, qEl, el('p', 'small muted', 'Planının kapağına yazılır. Boş bırakabilirsin.'));
+    qWrap.append(qEl, el('p', 'small muted', 'Planının kapağına yazılır. Boş bırakabilirsin.'));
     stack.append(qWrap);
     const inp = el('input');
     inp.type = 'text'; inp.maxLength = 80; inp.placeholder = 'Adın…';
@@ -165,7 +173,6 @@ export function assessView({ app, navigate, threads }) {
   }
 
   function renderIntro() {
-        axi.set('greet', { revertMs: 800 });
     const wrap = el('div', 'stack');
     wrap.style.cssText = 'justify-items:center;text-align:center';
     const h = el('h1', '', '90 günlük planını çıkaralım');
@@ -193,7 +200,13 @@ export function assessView({ app, navigate, threads }) {
     });
     start.style.maxWidth = '380px';
     const resultLink = hasResult ? btn('btn quiet', 'Mevcut sonucumu gör', () => { mode = 'result'; render(); }) : null;
-    wrap.append(axi.root, h, p, note, consentRow, start);
+    const vis = brainPanel({
+      order: 0.62, chaos: 0.48,
+      label: 'Sembolik zihin görseli: düzen ve gürültü arasındaki denge canlandırması. Ölçüm değildir.'
+    });
+    const visCap = el('p', 'small muted', '31 sorunun sonunda düzen–gürültü haritan böyle çıkar. Sembolik bir görsel — ölçüm değil.');
+    visCap.style.maxWidth = '440px';
+    wrap.append(vis, h, p, visCap, note, consentRow, start);
     if (resultLink) wrap.append(resultLink);
     wrap.append(disc);
     stack.append(wrap);
@@ -220,11 +233,10 @@ export function assessView({ app, navigate, threads }) {
 
     const qWrap = el('div', 'stack');
     qWrap.style.cssText = 'justify-items:center;text-align:center';
-    axi.set('space');
     const qEl = el('h2', '', q.text);
     qEl.style.cssText = 'font-size:clamp(20px,5vw,26px);max-width:520px';
     qEl.tabIndex = -1;
-    qWrap.append(axi.root, qEl);
+    qWrap.append(qEl);
     if (q.sub || q.story) qWrap.append(el('p', 'small muted', q.sub || q.story));
     stack.append(qWrap);
 
@@ -233,7 +245,10 @@ export function assessView({ app, navigate, threads }) {
 
     const goNext = () => {
       if (idx >= AXI_QUESTIONS.length - 1) { finish(); return; }
-      idx = idx + 1; saveDraft(); render();
+      const crossing = AXI_QUESTIONS[idx + 1].section !== AXI_QUESTIONS[idx].section;
+      idx = idx + 1; saveDraft();
+      if (crossing) { mode = 'break'; render(); return; }
+      render();
       setTimeout(() => stack.querySelector('h2')?.focus(), 80);
     };
 
@@ -286,7 +301,6 @@ export function assessView({ app, navigate, threads }) {
       ta.rows = 3; ta.maxLength = q.maxLength || 140;
       ta.placeholder = q.placeholder || '';
       ta.value = typeof draft[q.id] === 'string' ? draft[q.id] : '';
-      ta.addEventListener('focus', () => axi.set('listen'));
       ta.addEventListener('input', () => { draft[q.id] = ta.value; });
       const next = btn('btn block', 'Devam', () => {
         if (q.required && !(ta.value || '').trim()) { toast('Bu soru küçük bir cümle istiyor — tek cümle yeter.'); ta.focus(); return; }
@@ -304,6 +318,41 @@ export function assessView({ app, navigate, threads }) {
     const pause = btn('btn quiet', 'Ara ver', () => { saveDraft(); toast('Kaldığın yerden devam edebilirsin.'); navigate('/bugun'); });
     navRow.append(back, pause);
     stack.append(navRow, el('p', 'small muted', AXI_TAG));
+  }
+
+  /* Bölüm arası nefes — biten bölüm + canlanan harita (sembolik) */
+  function renderBreak() {
+    const sec = AXI_QUESTIONS[idx].section;
+    const secIdx = ['A', 'B', 'C', 'D', 'E'].indexOf(sec); // tamamlanan bölüm sayısı
+    const prevSec = ['A', 'B', 'C', 'D', 'E'][secIdx - 1];
+    stack.append(el('div', 'eyebrow', `BÖLÜM ${secIdx} / 5 TAMAM`));
+    const rail = el('div', 'progress-rail');
+    for (const s of ['A', 'B', 'C', 'D', 'E']) {
+      const seg = el('i');
+      const qsIn = AXI_QUESTIONS.filter(x => x.section === s);
+      const answered = qsIn.filter(x => draft[x.id] !== undefined).length;
+      seg.style.setProperty('--p', qsIn.length ? answered / qsIn.length : 0);
+      rail.append(seg);
+    }
+    stack.append(rail);
+    const wrap = el('div', 'stack');
+    wrap.style.cssText = 'justify-items:center;text-align:center';
+    const h = el('h2', '', `${AXI_SECTIONS[prevSec] || prevSec} tamam`);
+    h.style.cssText = 'font-size:clamp(22px,5.5vw,28px)';
+    wrap.append(h,
+      brainPanel({
+        order: 0.25 + secIdx * 0.16, chaos: 0.72 - secIdx * 0.12,
+        label: 'Sembolik zihin görseli: her bölümle düzen tarafı belirginleşen canlandırma. Ölçüm değildir.',
+        h: 'clamp(150px,28vw,200px)'
+      }),
+      el('p', 'small muted', 'Her bölümle haritan biraz daha netleşiyor. Bu görsel sembolik — ölçüm değil.'),
+      el('p', 'small muted', `Sırada: ${AXI_SECTIONS[sec] || sec} · ${AXI_QUESTIONS.filter(x => x.section === sec).length} soru`));
+    stack.append(wrap);
+    stack.append(btn('btn block', 'Devam', () => {
+      mode = 'quiz'; render();
+      setTimeout(() => stack.querySelector('h2')?.focus(), 80);
+    }));
+    stack.append(btn('btn quiet', 'Ara ver', () => { saveDraft(); toast('Kaldığın yerden devam edebilirsin.'); navigate('/bugun'); }));
   }
 
   function finish() {
@@ -340,11 +389,9 @@ export function assessView({ app, navigate, threads }) {
         const s = store.state;
     const a = s.axiom.assessment;
     if (!a) { mode = 'intro'; render(); return; }
-    axi.set('celebrate', { revertMs: 1100 });
 
     const wrap = el('div', 'stack');
     wrap.style.cssText = 'justify-items:center;text-align:center';
-    wrap.append(axi.root);
     const profile = AXI_PROFILES[a.derived.profile] || {};
     wrap.append(el('div', 'eyebrow', 'BAŞLANGIÇ FOTOĞRAFIN'));
     const h = el('h1', '', profile.name || 'Haritan hazır');

@@ -19,10 +19,10 @@ export function getThreads() { return null; }
 function navItems() {
   return [
     { path: '/bugun', label: 'Bugün', ic: 'sun' },
-    { path: '/plan', label: 'Plan', ic: 'map' },
+    { path: '/program90', label: '90 Gün', ic: 'map' },
     { path: '/protokol', label: '21 Gün', ic: 'spark' },
-    { path: '/azalt', label: 'Azalt', ic: 'wind' },
-    { path: '/daha', label: 'Daha', ic: 'layers' }
+    { path: '/plan', label: 'Planım', ic: 'data' },
+    { path: '/daha', label: 'Profil', ic: 'layers' }
   ];
 }
 
@@ -33,7 +33,8 @@ function buildNav(activePath) {
     const b = btn('', '', () => navigate(it.path));
     b.append(icon(it.ic), el('span', '', it.label));
     if (activePath === it.path ||
-      (it.path === '/daha' && ['/oyun', '/alan', '/yolculuk', '/veri', '/kesif', '/nefes', '/axi'].includes(activePath))) {
+      (it.path === '/daha' && ['/oyun', '/alan', '/veri', '/nefes', '/axi', '/azalt'].includes(activePath)) ||
+      (it.path === '/program90' && ['/kesif', '/yolculuk'].includes(activePath))) {
       b.setAttribute('aria-current', 'page');
     }
     nav.append(b);
@@ -53,7 +54,9 @@ export function buildTopbar() {
 /** Sahne kur — tema her zaman açık; mode parametresi geriye dönük yok sayılır. */
 export function makeScene({ nav = true, wide = false, activePath = '', fab = true } = {}) {
   const scene = el('div', 'scene light');
-  const body = el('div', 'scene-body' + (wide ? ' wide' : ''));
+  const body = el('main', 'scene-body' + (wide ? ' wide' : ''));
+  body.id = 'main';
+  body.tabIndex = -1;
   scene.append(body);
   if (nav) scene.append(buildNav(activePath));
   if (fab && nav) mountAxiBubble(scene);
@@ -74,6 +77,11 @@ function renderRoute() {
 
 export function boot(defaultPath) {
   if (store.ui.reducedFx) document.body.dataset.noFx = '1';
+  // Atla bağlantısı hash router'ı bozmadan içeriğe odaklanır (K3)
+  document.querySelector('.skip-link')?.addEventListener('click', (e) => {
+    e.preventDefault();
+    document.getElementById('main')?.focus();
+  });
   window.addEventListener('hashchange', renderRoute);
   if (!location.hash) location.hash = defaultPath;
   renderRoute();

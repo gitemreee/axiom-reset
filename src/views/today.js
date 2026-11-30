@@ -10,6 +10,8 @@ import { localDay, axDay, axDate, phaseFor, dayStatus, countPracticeDays } from 
 import { RETURN_COPY } from '../content/strings.js';
 import { day21 } from '../content/protocol21.js';
 import { buildPlan90 } from '../logic/plan90.js';
+import { programCard } from './onboarding.js';
+import { IMG, avatarEl } from '../ui/character.js';
 
 function todayLog(s) {
   const d = localDay();
@@ -51,13 +53,19 @@ export function todayView({ app, navigate }) {
   const name = s0.axiom.name;
   const hour = new Date().getHours();
   const hello = hour < 6 ? 'İyi geceler' : hour < 12 ? 'Günaydın' : hour < 18 ? 'Merhaba' : 'İyi akşamlar';
-  gl.append(el('h1', '', `${hello}${name ? ', ' + name : ''} 👋`));
+  const h1 = el('h1', '', `${hello}${name ? ', ' + name : ''} `);
+  const wave = el('span', '', '👋');
+  wave.setAttribute('aria-hidden', 'true');
+  h1.append(wave);
+  gl.append(h1);
   const phName = planDay
     ? ({ bosalt: 'Boşalt', kodla: 'Kodla', sabitle: 'Sabitle', tamam: 'Tamamlandı', sifir: 'Sıfır noktası' }[phaseFor(planDay, L)] || '')
     : '';
   gl.append(el('div', 'sub', new Date().toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', weekday: 'long' }) +
     (planDay ? ` · Gün ${planDay}/90 · ${phName}` : '')));
-  greet.append(gl);
+  const avBtn = btn('avatar-btn', '', () => navigate('/daha'), { 'aria-label': 'Profil ve ayarlar' });
+  avBtn.append(avatarEl(50));
+  greet.append(gl, avBtn);
   stack.append(greet);
 
   /* Dönüş karşılaması */
@@ -67,16 +75,19 @@ export function todayView({ app, navigate }) {
     stack.append(line);
   }
 
-  /* Plan yoksa CTA */
-  if (!plan) {
-    const c = el('article', 'card');
-    c.append(el('h3', '', '90 günlük planını oluştur'),
-      el('p', 'small muted', 'Kısa tanışma + 31 soru (~8 dk). AXI cevaplarından sana özel eylem planını çıkarır; gün gün burada takip edersin.'));
-    const b = btn('btn', 'Başla', () => navigate('/kesif'));
-    b.style.marginTop = '12px';
-    c.append(b);
-    stack.append(c);
-  }
+  /* İki program — ürünün omurgası */
+  const p21 = s0.protocol21?.startedAt ? Math.min(axDay(s0.protocol21.startedAt, localDay()), 21) : 0;
+  const progs = el('div', 'prog-list');
+  progs.append(
+    programCard(IMG.cover90, '90 GÜN', '90 Günde Kendini Değiştir',
+      plan ? `${phName} fazı · bugünün programı aşağıda` : 'Yaşam kodun + sana özel 90 günlük eylem planı',
+      () => navigate('/program90'),
+      plan ? { pct: Math.round(planDay / 90 * 100), label: `Gün ${planDay} / 90` } : null),
+    programCard(IMG.cover21, '21 GÜN', '21 Günde Kendini Değiştir',
+      p21 ? 'Bugünün sorusu ve küçük eylemi hazır' : 'Günde 10–15 dk: soru, eylem, akşam gözlemi',
+      () => navigate('/protokol'),
+      p21 ? { pct: Math.round(p21 / 21 * 100), label: `Gün ${p21} / 21` } : null));
+  stack.append(progs);
 
   /* İlerleme halkası */
   const ringCard = el('article', 'card ring-card');
@@ -84,15 +95,17 @@ export function todayView({ app, navigate }) {
 
   /* Gün şeridi */
   const strip = el('div', 'day-strip');
+  strip.tabIndex = 0;
+  strip.setAttribute('role', 'region');
+  strip.setAttribute('aria-label', '90 günlük takvim şeridi');
   stack.append(strip);
 
-  /* Hızlı eylemler */
+  /* Hızlı eylemler (90 gün aktifken) */
   const tiles = el('div', 'tiles');
+  tiles.hidden = !plan;
   const tileDefs = [
-    ['Azalt', 'Stres, endişe, dağınıklık…', 'wind', '#e8f3ee', () => navigate('/azalt')],
-    ['21 Gün', 'Kendini değiştirme protokolü', 'spark', '#efeafc', () => navigate('/protokol')],
-    ['Planım', 'Belge + PDF çıktısı', 'map', '#fdf0e4', () => navigate('/plan')],
-    ['Yolculuk', '90 gün takvimi ve notlar', 'data', '#e9f0fb', () => navigate('/yolculuk')]
+    ['Planım + PDF', 'Kişisel 90 günlük belge', 'map', 'var(--o-100)', () => navigate('/plan')],
+    ['Takvim', 'Günler, haftalık rota', 'data', 'var(--g-100)', () => navigate('/yolculuk')]
   ];
   for (const [t, sub, ic, bg, fn] of tileDefs) {
     const tile = btn('tile', '', fn);
@@ -123,6 +136,9 @@ export function todayView({ app, navigate }) {
   const protoCard = el('div');
   stack.append(protoCard);
 
+  // 90 gün programı başlamadıysa pano sade kalır: yalnız selamlama + iki program
+  if (!plan) { ringCard.hidden = true; weekCard.hidden = true; prog.hidden = true; }
+
   const todaySub = plan?.subtractions?.find(x => x.day === planDay)?.text
     || plan?.subtractions?.[0]?.text || s0.axiom.release || '';
   const coreFull = plan?.core?.actionFull || (s0.fields.daily || '').split('\n').filter(Boolean)[0] || 'Sana ait küçük bir eylem';
@@ -135,7 +151,8 @@ export function todayView({ app, navigate }) {
     row.dataset.done = !!log[key];
     const check = btn('daily-check', '✓', () => toggle(key), {
       'aria-pressed': String(!!log[key]),
-      'aria-label': title + (log[key] ? ' — yapıldı' : '')
+      'aria-label': title,
+      'data-key': key
     });
     const grow = el('div', 'grow');
     const tags = el('div', 'tags');
@@ -150,6 +167,7 @@ export function todayView({ app, navigate }) {
 
   const note = el('textarea');
   note.rows = 2; note.maxLength = 2000;
+  note.setAttribute('aria-label', 'Akşam gözlemi');
   note.placeholder = 'Tek satır: bugün seni en çok yoran şey…';
   note.style.marginTop = '8px';
   note.addEventListener('input', () => {
@@ -204,6 +222,8 @@ export function todayView({ app, navigate }) {
     }
     store.update((st) => { const l = todayLog(st); l[key] = !l[key]; }, 'today');
     refresh();
+    // K2: yeniden çizimden sonra odağı aynı kutuda tut
+    tl.querySelector(`[data-key="${key}"]`)?.focus();
   }
 
   function completeDay() {
@@ -229,7 +249,7 @@ export function todayView({ app, navigate }) {
       c.setAttribute('cx', '52'); c.setAttribute('cy', '52'); c.setAttribute('r', '44');
       c.setAttribute('fill', 'none'); c.setAttribute('stroke-width', '10');
       c.setAttribute('stroke-linecap', 'round');
-      if (cls === 'track') c.setAttribute('stroke', '#e9e4f5');
+      if (cls === 'track') c.setAttribute('stroke', '#eef1ef');
       else {
         c.setAttribute('stroke', 'url(#rg)');
         const C = 2 * Math.PI * 44;
@@ -240,15 +260,15 @@ export function todayView({ app, navigate }) {
       return c;
     };
     const defs = document.createElementNS('http://www.w3.org/2000/svg', 'defs');
-    defs.innerHTML = '<linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8b7cf4"/><stop offset="1" stop-color="#6fae8f"/></linearGradient>';
+    defs.innerHTML = '<linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1f7a5c"/><stop offset="1" stop-color="#3fae8c"/></linearGradient>';
     svg.append(defs, mk('track'), mk('fill'));
     box.append(svg, el('div', 'val', '%' + pct));
     const stats = el('div', 'ring-stats');
     const total = countPracticeDays(store.state.axiom.logs, store.state.axiom.start);
     const items = [
-      [`Bugün ${done} / ${FLAGS.length} madde`, '#8b7cf4'],
-      [`Toplam pratik: ${total} gün`, '#6fae8f'],
-      [planDay ? `Gün ${planDay} / 90 · ${phName}` : 'Yolculuk başlamadı', '#d9a05f']
+      [`Bugün ${done} / ${FLAGS.length} madde`, '#1f7a5c'],
+      [`Toplam pratik: ${total} gün`, '#3fae8c'],
+      [planDay ? `Gün ${planDay} / 90 · ${phName}` : 'Yolculuk başlamadı', '#f2945c']
     ];
     for (const [txt, col] of items) {
       const r = el('div', 'rs');
@@ -272,12 +292,17 @@ export function todayView({ app, navigate }) {
       const chip = el('div', 'day-chip' +
         (st === 'done' ? ' done' : st === 'partial' ? ' partial' : '') +
         (i === planDay ? ' current' : i > planDay ? ' future' : ''));
-      chip.append(el('span', '', 'Gün'), el('b', '', String(i)), el('span', 'dot', '✓'));
-      chip.title = date;
+      const dot = el('span', 'dot', '✓');
+      dot.setAttribute('aria-hidden', 'true');
+      chip.append(el('span', '', 'Gün'), el('b', '', String(i)), dot);
+      chip.title = date + (st === 'done' ? ' · tamamlandı' : st === 'partial' ? ' · kısmi' : i > planDay ? ' · gelecek' : ' · kayıt yok');
+      if (i === planDay) chip.setAttribute('aria-current', 'date');
       strip.append(chip);
       if (i === planDay) currentChip = chip;
     }
-    if (currentChip) setTimeout(() => currentChip.scrollIntoView({ inline: 'center', block: 'nearest' }), 50);
+    if (currentChip) setTimeout(() => {
+      strip.scrollLeft = currentChip.offsetLeft - strip.clientWidth / 2 + currentChip.clientWidth / 2;
+    }, 50);
   }
 
   function renderWeek() {
@@ -308,7 +333,7 @@ export function todayView({ app, navigate }) {
         if (d) {
           const c = btn('tile', '', () => navigate('/protokol'));
           c.style.width = '100%';
-          const icBox = el('span', 'ic'); icBox.style.setProperty('--t', '#efeafc'); icBox.append(icon('spark'));
+          const icBox = el('span', 'ic'); icBox.style.setProperty('--t', '#e3f4ec'); icBox.append(icon('spark'));
           const tx = el('span'); tx.append(el('strong', '', `Protokol · Gün ${d21}/21`), el('small', '', d.q));
           c.append(icBox, tx);
           protoCard.append(c);

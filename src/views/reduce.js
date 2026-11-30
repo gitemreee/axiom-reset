@@ -9,15 +9,15 @@ import { store } from '../app/store.js';
 import { DISCLAIMERS } from '../content/strings.js';
 
 const MOODS = [
-  { key: 'stres', name: 'Stres', dur: 120, c: ['#efeafc', '#ffffff', '#b9a7f666'],
+  { key: 'stres', name: 'Stres', dur: 120, c: ['#e3f4ec', '#ffffff', '#8fd3b866'],
     cues: ['Omuzlarını bırak; nefesi karnına indir', 'Nefes al… 4 · tut… 2 · ver… 6', 'Stres bedende bir dalga; izle, geçiyor'] },
-  { key: 'endise', name: 'Endişe', dur: 240, c: ['#e8f0fb', '#ffffff', '#7fa3e066'],
+  { key: 'endise', name: 'Endişe', dur: 240, c: ['#e3f4ec', '#ffffff', '#9ad6bd66'],
     cues: ['Şu an, bu odada ne var? 5 şey say', 'Endişe gelecekte yaşar; nefes şimdide', 'Kontrolünde olan tek küçük adım ne?'] },
   { key: 'ofke', name: 'Öfke', dur: 180, c: ['#fdeee4', '#ffffff', '#e0a97d66'],
     cues: ['Çeneni ve ellerini gevşet', 'Uzun ver: 4 al, 8 ver', 'Öfke bir sinyal; emir değil'] },
-  { key: 'kalabalik', name: 'Zihin kalabalığı', dur: 180, c: ['#efeafc', '#ffffff', '#b9a7f666'],
+  { key: 'kalabalik', name: 'Zihin kalabalığı', dur: 180, c: ['#e3f4ec', '#ffffff', '#8fd3b866'],
     cues: ['Her düşünceyi bir rafa koy; rafta kalsın', 'Tek bir şeye dön: nefesin', 'Sonrası için tek not al, bırak'] },
-  { key: 'yorgunluk', name: 'Yorgunluk', dur: 120, c: ['#e8f3ee', '#ffffff', '#8fc9ab66'],
+  { key: 'yorgunluk', name: 'Yorgunluk', dur: 120, c: ['#e3f4ec', '#ffffff', '#8fc9ab66'],
     cues: ['Gözlerini yumuşat; ekrandan uzaklaş', 'Üç derin nefes; acele yok', 'Bugün 2 dakikalık hali yeter'] },
   { key: 'odaksizlik', name: 'Odaksızlık', dur: 180, c: ['#fdf6e4', '#ffffff', '#dcc07a66'],
     cues: ['Tek noktaya bak; kaçarsa nazikçe getir', 'Kaçış sayısı veridir, suç değil', 'Dönünce ilk 2 dakikaya başla'] }

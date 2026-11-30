@@ -8,7 +8,7 @@ import { store } from '../app/store.js';
 import { localDay, axDay, phaseFor } from '../logic/journey.js';
 import { crisisMatch } from '../logic/crisis.js';
 import { MENTOR_TOPICS, RETURN_COPY, DISCLAIMERS } from '../content/strings.js';
-import axiPortrait from '../assets/img/axi-portrait.webp';
+import axiPortrait from '../assets/img/axi-green.webp';
 
 let sheetOpen = false;
 
@@ -40,18 +40,28 @@ function openSheet() {
   /* başlık */
   const head = el('div', 'axi-sheet-head');
   const im = document.createElement('img');
-  im.src = axiPortrait; im.alt = 'AXI';
+  im.src = axiPortrait; im.alt = '';
   const tw = el('div');
-  tw.append(el('strong', '', 'AXI'), el('span', 'small', 'Yaşam koçu rehberin · yerel senaryolu, yazdıkların cihazında kalır'));
+  const title = el('strong', '', 'AXI');
+  title.id = 'axiSheetTitle';
+  const subtitle = el('span', 'small', 'Yaşam koçu rehberin · yerel senaryolu, yazdıkların cihazında kalır');
+  subtitle.id = 'axiSheetDesc';
+  tw.append(title, subtitle);
+  dlg.setAttribute('aria-labelledby', 'axiSheetTitle');
+  dlg.setAttribute('aria-describedby', 'axiSheetDesc');
   const close = btn('btn quiet', 'Kapat', () => dlg.close());
   close.style.marginLeft = 'auto';
   head.append(im, tw, close);
 
   const body = el('div', 'axi-sheet-body');
+  // Ekran okuyucular gecikmeli gelen AXI yanıtlarını duysun (kriz yönlendirmesi dahil)
+  body.setAttribute('role', 'log');
+  body.setAttribute('aria-live', 'polite');
   const foot = el('div', 'axi-sheet-foot');
   dlg.append(head, body, foot);
 
-  const say = (text, who = 'axi') => {
+  // 'from-axi': genel .axi orb sınıfıyla çakışmayı önler (92px yükseklik hatası)
+  const say = (text, who = 'from-axi') => {
     const b = el('div', 'chat-b ' + who, text);
     body.append(b);
     body.scrollTop = body.scrollHeight;
@@ -101,14 +111,19 @@ function openSheet() {
     /* serbest yazı — dürüst: senaryolu yanıt */
     const inp = el('input');
     inp.type = 'text'; inp.placeholder = 'Kendi cümlenle yaz…'; inp.maxLength = 300;
-    inp.style.cssText = 'flex:1;min-width:140px;border:1px solid var(--line);border-radius:99px;padding:9px 14px;font-size:13px;background:var(--surface)';
+    inp.setAttribute('aria-label', "AXI'ye mesaj yaz");
+    inp.style.cssText = 'flex:1;min-width:140px;border:1px solid #8a9690;border-radius:99px;padding:11px 14px;font-size:14px;background:var(--surface)';
     const send = btn('chip-btn', 'Gönder', () => {
       const v = inp.value.trim();
       if (!v) return;
       inp.value = '';
       say(v, 'me');
       setTimeout(() => {
-        if (crisisMatch(v)) { say(DISCLAIMERS.crisis); return; }
+        if (crisisMatch(v)) {
+          const c = say(DISCLAIMERS.crisis);
+          c.setAttribute('role', 'alert');
+          return;
+        }
         say('Bunu duydum. Sana hazır cevap uydurmayacağım — ben şimdilik senaryolu bir rehberim. Ama şunu sorabilirim: bunun 2 dakikalık, bugün yapılabilir hali ne olurdu? İstersen yukarıdaki konulardan da seçebilirsin.');
       }, 400);
     });

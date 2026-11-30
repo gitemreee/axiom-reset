@@ -38,11 +38,11 @@ export function gameView({ app, navigate }) {
   /* Zihin haritası — neon ağ (küme parlaklığı = alan doluluğu; ölçüm değil) */
   const CLUSTER_COLORS = [
     [217, 160, 95],   // anti — kehribar
-    [124, 108, 240],  // vizyon — menekşe
-    [110, 150, 235],  // yıl — mavi
-    [226, 112, 112],  // ay — kırmızı
+    [95, 199, 159],   // vizyon — parlak yeşil (koyu kart üstünde okunur)
+    [242, 148, 92],   // yıl — şeftali (veri aksanı)
+    [224, 91, 78],    // ay — mercan (veri aksanı)
     [120, 220, 170],  // günlük — nane
-    [207, 197, 255]   // kurallar — ışık
+    [205, 238, 221]   // kurallar — ışık
   ];
   function clusterData() {
     const s = store.state;
@@ -56,7 +56,7 @@ export function gameView({ app, navigate }) {
     });
   }
   const mapCard = el('article', 'card');
-  mapCard.style.cssText = 'background:#121022;border-color:#2b2546;color:var(--text-on-dark)';
+  mapCard.style.cssText = 'background:#123f31;border-color:#24604b;color:var(--text-on-dark)';
   const mapHead = el('div', 'card-head');
   mapHead.append(el('h3', '', 'Zihin haritan'), el('span', 'pill dark', 'Sembolik'));
   mapCard.append(mapHead);
@@ -76,7 +76,7 @@ export function gameView({ app, navigate }) {
   });
   mapCard.append(legend,
     el('p', 'small', 'Küme parlaklığı o alana yazdıklarının doluluğunu yansıtır — psikolojik ya da nörolojik bir ölçüm değildir.'));
-  mapCard.lastChild.style.cssText = 'color:#a79fc4;margin-top:8px';
+  mapCard.lastChild.style.cssText = 'color:#a9cdbd;margin-top:8px';
   stack.append(mapCard);
   const graphScene = createGraphScene(mapCanvas, clusterData);
 

@@ -366,7 +366,7 @@ export function assessView({ app, navigate, threads }) {
 
     /* neon beyin — sembolik düzen ↔ gürültü görseli */
     const brainWrap = el('div', 'canvas-wrap');
-    brainWrap.style.height = 'clamp(200px,36vw,280px)';
+    brainWrap.style.cssText = 'height:clamp(200px,36vw,280px);background:#123f31;border-radius:20px;overflow:hidden';
     const brainCv = el('canvas');
     brainCv.setAttribute('role', 'img');
     const orderVal = Math.round(a.derived.ritimEtkin ?? 50);
@@ -440,7 +440,7 @@ export function assessView({ app, navigate, threads }) {
 
     if (a.derived.flags?.c2Filtered || a.derived.flags?.e6Filtered) {
       const c = el('div', 'card');
-      c.style.cssText = 'color:var(--ink);border-color:#d9a05f';
+      c.style.cssText = 'color:var(--ink);border-color:var(--o-600)';
       c.append(el('p', 'small', DISCLAIMERS.crisis));
       stack.append(c);
     }
@@ -454,7 +454,7 @@ export function assessView({ app, navigate, threads }) {
     const ctx = canvas.getContext('2d');
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     const W = rect.width, H = rect.height, cx = W / 2, cy = H / 2, R = Math.min(W, H) / 2 - 36;
-    ctx.strokeStyle = '#ffffff22';
+    ctx.strokeStyle = 'rgba(20,28,23,.12)';
     for (let ring = 1; ring <= 4; ring++) {
       ctx.beginPath();
       for (let i = 0; i <= 6; i++) {
@@ -473,11 +473,11 @@ export function assessView({ app, navigate, threads }) {
       i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
     });
     ctx.closePath();
-    ctx.fillStyle = 'rgba(124,108,240,.28)';
-    ctx.strokeStyle = '#a89af5';
+    ctx.fillStyle = 'rgba(31,122,92,.20)';
+    ctx.strokeStyle = '#1f7a5c';
     ctx.lineWidth = 2;
     ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#cfc5ff';
+    ctx.fillStyle = '#425049';
     ctx.font = '12px Inter, sans-serif';
     ctx.textAlign = 'center';
     labels.forEach(([name, v], i) => {

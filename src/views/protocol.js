@@ -11,6 +11,7 @@ import { localDay, axDay } from '../logic/journey.js';
 import { DAYS21, PHASES21, INTERRUPTS21, day21, phase21 } from '../content/protocol21.js';
 import { AXI_TAG } from '../content/strings.js';
 import { createBondScene } from '../ui/neuro.js';
+import { IMG, characterSrc } from '../ui/character.js';
 
 export function protocolView({ app, navigate, threads }) {
   const s0 = store.state;
@@ -21,30 +22,32 @@ export function protocolView({ app, navigate, threads }) {
 }
 
 function renderIntro({ app, navigate, threads }) {
-  const { scene, body } = makeScene({ light: false, mode: 'line', nav: true, activePath: '/protokol' });
-  body.classList.add('scene-center');
+  const { scene, body } = makeScene({ nav: true, activePath: '/protokol' });
+  const { bar } = buildTopbar();
+  scene.prepend(bar);
   app.append(scene);
 
-  const axi = createAxi({ size: 84 });
-  axi.set('greet', { revertMs: 900 });
-  const h = el('h1', '', 'Kendini 21 Günde Değiştir');
-  h.style.fontSize = 'clamp(28px,7vw,38px)';
-  const sub = el('p', 'muted', 'Günde 10–15 dakika: bir sabah sorusu, küçük bir eylem, kısa bir akşam gözlemi. Üç kavis: önce dürüst bakış, sonra deney, sonra yön.');
-  sub.style.maxWidth = '460px';
+  const hero = el('div', 'prog-hero');
+  const im = document.createElement('img'); im.src = IMG.cover21; im.alt = '';
+  const ch = document.createElement('img'); ch.src = characterSrc(); ch.alt = ''; ch.className = 'prog-hero-char';
+  const ht = el('div', 'prog-hero-text');
+  ht.append(el('span', 'prog-badge', '21 GÜN'), el('h1', '', '21 Günde Kendini Değiştir'));
+  hero.append(im, ch, ht);
 
-  const phases = el('div', 'choice-list');
-  for (const p of PHASES21) {
-    const c = el('div', 'choice');
-    c.style.cursor = 'default';
-    const g = el('span', 'glyph'); g.append(icon('map'));
-    const t = el('span', '', `Gün ${p.days[0]}–${p.days[1]} · ${p.name} (${p.sub})`);
-    t.append(el('small', '', p.tone));
-    c.append(g, t);
-    phases.append(c);
-  }
+  const sub = el('p', 'lead', 'Günde 10–15 dakika: bir sabah sorusu, küçük bir eylem, kısa bir akşam gözlemi. Önce dürüst bakış, sonra deney, sonra yön.');
 
-  const honest = el('p', 'small muted', '21 gün bir çalışma çerçevesi — "21 günde alışkanlık oluşur" iddiası değil. Araştırmalarda bu süre kişiye göre 18 günden 8+ aya kadar değişiyor. Gün kaçırmak süreci bozmaz.');
-  honest.style.maxWidth = '460px';
+  const phases = el('article', 'card');
+  phases.append(el('div', 'eyebrow', 'ÜÇ HAFTA'));
+  PHASES21.forEach((p, i) => {
+    const row = el('div', 'phase-row' + (i === 0 ? ' active' : ''));
+    row.append(el('span', 'phase-dot'));
+    const tx = el('div');
+    tx.append(el('strong', '', `Gün ${p.days[0]}–${p.days[1]} · ${p.name}`), el('small', '', `${p.sub} — ${p.tone}`));
+    row.append(tx);
+    phases.append(row);
+  });
+
+  const honest = el('p', 'small muted center', '21 gün bir çalışma çerçevesi — "21 günde alışkanlık oluşur" iddiası değil. Gün kaçırmak süreci bozmaz.');
 
   const start = btn('btn block', 'Bugün 1. gün olsun', () => {
     store.update((s) => {
@@ -54,11 +57,9 @@ function renderIntro({ app, navigate, threads }) {
     toast('Protokol başladı. Gün 1 seni bekliyor.');
     renderAgain(app, navigate, threads);
   });
-  start.style.maxWidth = '380px';
-
-  const withJourney = el('p', 'small muted', 'Protokol, 90 günlük yolculuğun "Boşalt" fazının varsayılan hâlidir. Yolculuğu ayrıca "Bugün" ekranından başlatabilirsin.');
-
-  body.append(axi.root, h, sub, phases, honest, start, withJourney);
+  const stack = el('div', 'stack');
+  stack.append(hero, sub, phases, start, honest);
+  body.append(stack);
   return null;
 }
 
@@ -68,7 +69,7 @@ function renderAgain(app, navigate, threads) {
 }
 
 function renderDay({ app, navigate, threads }) {
-  const { scene, body } = makeScene({ light: false, mode: 'none', nav: true, activePath: '/protokol' });
+  const { scene, body } = makeScene({ nav: true, activePath: '/protokol' });
   const { bar } = buildTopbar({});
   scene.prepend(bar);
   app.append(scene);
@@ -116,7 +117,7 @@ function renderDay({ app, navigate, threads }) {
     /* Anti-vizyon ↔ vizyon günlerinde bağ sahnesi */
     if ([4, 5, 7, 8, 14].includes(viewing)) {
       const bondWrap = el('div', 'canvas-wrap');
-      bondWrap.style.cssText = 'height:clamp(160px,30vw,220px);margin:4px 0;background:#17132a;border-radius:18px;overflow:hidden';
+      bondWrap.style.cssText = 'height:clamp(160px,30vw,220px);margin:4px 0;background:#10231c;border-radius:20px;overflow:hidden';
       const bondCv = el('canvas');
       bondCv.setAttribute('role', 'img');
       bondCv.setAttribute('aria-label', 'İki silüet arasında ışıklı bir bağ: bugünkü sen ve olmayı denediğin sen. Sembolik görsel.');

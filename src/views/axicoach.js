@@ -11,7 +11,7 @@ import { store } from '../app/store.js';
 import { localDay, axDay, phaseFor } from '../logic/journey.js';
 import { MENTOR_TOPICS, AXI_TAG, RETURN_COPY, DISCLAIMERS } from '../content/strings.js';
 import { buildPlan90 } from '../logic/plan90.js';
-import axiPortrait from '../assets/img/axi-portrait.webp';
+import axiPortrait from '../assets/img/axi-green.webp';
 
 export function axiCoachView({ app, navigate, threads }) {
   const { scene, body } = makeScene({ light: false, mode: 'breath', nav: true, activePath: '/axi' });
@@ -64,7 +64,7 @@ export function axiCoachView({ app, navigate, threads }) {
   const hero = el('div', 'axi-hero');
   const heroIm = document.createElement('img');
   heroIm.src = axiPortrait;
-  heroIm.alt = 'AXI — menekşe ışıktan rehber';
+  heroIm.alt = 'AXI — yeşil ışıktan rehber';
   hero.append(heroIm);
   axi.root.hidden = true; // bu sayfada portre öne çıkar; orb diğer sahnelerde
   stack.append(hero, axi.root, axiSpeech(opening, { tag: AXI_TAG }));

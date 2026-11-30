@@ -9,9 +9,9 @@
 export const AXI_TAG = 'AXI yerel senaryolarla çalışır; yazdıkların hiçbir yere gönderilmez.';
 
 export const WELCOME = {
-  greet: 'Selam, ben AXI. Burası sana yeni görevler yükleyen bir yer değil — hayatında yeniden alan açman için bir çalışma alanı.',
-  notExam: 'Bu bir sınav değil. Geri dönebilir, ara verebilir, kaldığın yerden devam edebilirsin.',
-  ask: 'Şu anda neye ihtiyacın var?'
+  greet: 'Selam, ben AXI. Burası sana görev yükleyen bir yer değil; hayatında yeniden alan açtığın bir çalışma alanı.',
+  notExam: 'Bu bir sınav değil. İstediğinde durur, döner, kaldığın yerden devam edersin.',
+  ask: 'Şu an neye ihtiyacın var?'
 };
 
 /** İlk anlamlı seçim — her seçenek görünür bir şeyi değiştirir. */
@@ -19,77 +19,85 @@ export const NEEDS = [
   {
     key: 'yuk', title: 'Üzerimdeki yükü azaltmak', small: 'Her şey çok fazla; önce nefes payı lazım.',
     glyph: 'layers', scene: 'breath', sceneAfter: 'breath',
-    axi: 'O zaman bugün hiçbir şey eklemiyoruz. Tek bir yükü biraz azaltmayı deneyeceğiz.',
-    action: { title: 'Bir yükü 2 dakikalığına kapat', desc: 'Telefon bildirimlerini kapat, masandaki tek bir şeyi kaldır veya bir sekmeyi kapat. Küçük ve geri alınabilir olsun.' }
+    axi: 'O zaman bugün hiçbir şey eklemiyoruz. Tek bir yükü biraz hafifletmeyi deneyelim mi?',
+    action: { title: 'Bir yükü 2 dakikalığına kapat', desc: 'Bildirimleri sustur, masandan tek bir şeyi kaldır ya da bir sekme kapat. Küçük ve geri alınabilir olsun.' }
   },
   {
     key: 'yon', title: 'Bir yön bulmak', small: 'Çok şey istiyorum ama hangisi benim, bilmiyorum.',
     glyph: 'compass', scene: 'breath', sceneAfter: 'line',
-    axi: 'Yön, büyük bir karar değil; bir sonraki küçük seçim. Tek bir hattı birlikte belirginleştirelim.',
-    action: { title: 'Tek cümlelik yön taslağı', desc: 'Şu cümleyi tamamla: "90 gün sonra tek bir şey değişmiş olsa, şu olsun: …" Mükemmel olması gerekmiyor.' }
+    axi: 'Yön büyük bir karar değil; bir sonraki küçük seçim. Tek bir hattı birlikte netleştirelim.',
+    action: { title: 'Tek cümlelik yön taslağı', desc: 'Şu cümleyi tamamla: "90 gün sonra tek bir şey değişmiş olsa, şu olsun: …" Kusursuz olması gerekmiyor.' }
   },
   {
     key: 'baslangic', title: 'Yeniden başlamak', small: 'Daha önce denedim, koptu. Dönmek istiyorum.',
     glyph: 'spark', scene: 'path', sceneAfter: 'path',
-    axi: 'Önceki emeğin silinmedi. Yol kırılmadı — kısa bir boşluk var, o kadar. Bugün nereden dönmek istersin?',
-    action: { title: 'İki dakikalık dönüş', desc: 'Bıraktığın şeyin en küçük parçasını seç ve sadece 2 dakika yap. Fazlası hediye.' }
+    axi: 'Önceki emeğin silinmedi; arada kısa bir boşluk var, o kadar. Bugün nereden dönmek istersin?',
+    action: { title: 'İki dakikalık dönüş', desc: 'Bıraktığın şeyin en küçük parçasını seç, sadece 2 dakika yap. Fazlası hediye.' }
   },
   {
     key: 'nefes', title: 'Sadece nefes almak', small: 'Şu an karar bile yorucu.',
     glyph: 'wind', scene: 'breath', sceneAfter: 'breath',
-    axi: 'Karar yok, plan yok. Bir dakika boyunca sadece nefese eşlik edeceğim.',
-    action: { title: 'Bir dakikalık nefes', desc: 'Ekrandaki halkayla birlikte nefes al. Ritim zorlayıcı gelirse kendi doğal nefesine dön — o da sayılır.' }
+    axi: 'Karar yok, plan yok. Bir dakika boyunca sadece nefesine eşlik edeceğim.',
+    action: { title: 'Bir dakikalık nefes', desc: 'Ekrandaki halkayla nefes al. Ritim zorlarsa kendi doğal nefesine dön — o da sayılır.' }
   }
 ];
 
 export const AFTER_ACTION = {
   done: 'Yaptın. Bu sayılır.',
-  framing: 'Bugünün tamam. Küçük olan standarttır; fazlası hediye.',
-  next: 'Yarın buradan devam edebilirsin. İstersen şimdi iki yol var:'
+  framing: 'Bugünün tamam. Küçük olan standart; fazlası hediye.',
+  next: 'Yarın buradan devam edebilirsin. İstersen önünde iki yol var:'
 };
 
 export const PATHS = {
-  protocol: { title: 'Kendini 21 Günde Değiştir', desc: 'Günde 10–15 dakika: bir soru, küçük bir eylem, kısa bir akşam gözlemi. 21 gün bir çalışma çerçevesi — bir garanti değil.' },
-  assess: { title: 'Yaşam kodunu derin keşfet', desc: '31 soru, ~6 dakika. Günündeki yükü ve alışkanlıklarını altı boyutta gör. Tanı değil; başlangıç fotoğrafı.' }
+  protocol: { title: 'Kendini 21 Günde Değiştir', desc: 'Günde 10–15 dakika: bir soru, küçük bir eylem, kısa bir akşam gözlemi. 21 gün bir çalışma çerçevesi; garanti değil.' },
+  assess: { title: 'Yaşam kodunu derin keşfet', desc: '31 soru, yaklaşık 6 dakika: günündeki yükü ve alışkanlıklarını altı boyutta gör. Tanı değil; başlangıç fotoğrafı.' }
 };
 
 export const RETURN_COPY = {
-  oneDay: 'Dün olmadı. Önceki emeğin silinmedi — bugün nereden dönmek istersin?',
-  fewDays: (n) => `${n} gündür yoktun. Araştırmaya göre bu, süreci bozmaz. Bugün 2 dakikalık sürüm yeter.`,
-  long: 'Bir süredir buradasın yoktun. İstersen yeni bir sayfa açalım — eski emeğin kaydında duruyor.',
+  oneDay: 'Dün olmadı; emeğin silinmedi. Bugün nereden dönmek istersin?',
+  fewDays: (n) => `${n} gündür yoktun; araştırmaya göre bu, süreci bozmaz. Bugün 2 dakikalık sürüm yeter.`,
+  long: 'Uzun zaman oldu; eski emeğin kaydında duruyor. İstersen birlikte yeni bir sayfa açalım.',
   curious: 'Seni ne uzaklaştırdı? Tek engel, tek B planı yeter.'
 };
 
 export const DISCLAIMERS = {
-  general: 'AXIOM kişisel düzen ve alışkanlık pratiği için bir araçtır. Tıbbi, psikolojik ya da terapi hizmeti değildir ve bunların yerini tutmaz. Uyku, ruh hâli ya da sağlığınla ilgili bir endişen varsa bir uzmana danışmanı öneririz.',
+  general: 'AXIOM kişisel düzen ve alışkanlık pratiği için bir araçtır; tıbbi, psikolojik ya da terapötik bir hizmet değildir ve bunların yerini tutmaz. Uyku, ruh hâli ya da sağlığınla ilgili bir endişen varsa bir uzmana danışmanı öneririz.',
   data: 'Verilerin yalnızca bu cihazda, tarayıcında saklanır. Dilediğinde yedekleyebilir veya silebilirsin.',
-  symbolic: 'Buradaki sarmal ve iplik görselleri sembolik anlatımdır; DNA’nı, beynini veya ruhunu ölçmez.',
-  crisis: 'Yazdıklarında zor bir dönemden geçiyor olabileceğini düşündüren ifadeler var. Bu alan koçluk pratiği içindir; böyle zamanlarda bir uzmanla konuşmak iyi gelebilir. Türkiye’de 182 üzerinden randevu, acil durumda 112.'
+  symbolic: 'Sarmal ve iplik görselleri sembolik bir anlatımdır; DNA’nı, beynini veya ruhunu ölçmez.',
+  crisis: 'Yazdıkların, zor bir dönemden geçiyor olabileceğini düşündürüyor. Burası koçluk pratiği için bir alan; böyle zamanlarda bir uzmanla konuşmak iyi gelebilir — Türkiye’de 182 üzerinden randevu alabilirsin, acil durumda 112.'
 };
 
 export const AXI_DAILY = {
-  fresh: 'Önce yeni bir şey eklemek zorunda değilsin. Bugün neye yer açmak istediğine karar ver.',
+  fresh: 'Yeni bir şey eklemek zorunda değilsin. Bugün neye yer açmak istersin?',
   hasGoal: (goal) => `Yönün: "${goal}". Bugün bunun 2 dakikalık hâli yeter.`,
-  done: 'Bugünün tamam. Akşam tek cümlelik bir gözlem yeterli.',
+  done: 'Bugünün tamam. Akşam tek cümlelik bir gözlem yeter.',
   evening: 'Gün kapanırken: bugün neyi fark ettin?'
 };
 
 /** AXI mentor senaryoları (yerel). */
 export const MENTOR_TOPICS = [
   { key: 'odak', label: 'Odaklanamıyorum',
-    reply: 'Odak bir karakter özelliği değil, bir ortam sonucu. Dikkatin nereye kaçıyorsa, orada bir şey onu çağırıyor.',
-    suggest: 'Çalışmaya başlamadan önce telefonu başka bir odaya koy (2 dk).' },
+    reply: 'Odak bir karakter özelliği değil, ortamın sonucu. Dikkatin nereye kaçıyorsa, orada onu çağıran bir şey var.',
+    suggest: 'Başlamadan önce telefonu başka bir odaya bırak (2 dk).' },
   { key: 'birakma', label: 'Başlayıp bırakıyorum',
-    reply: 'Bırakmak çoğu zaman "tam yapamayacaksam hiç yapmayayım" kalıbından gelir. Küçük sürüm, zinciri korur.',
-    suggest: 'Bugün hedefinin sadece 2 dakikalık hâlini yap.' },
+    reply: 'Bırakmak çoğu zaman "tam yapamayacaksam hiç yapmayayım" kalıbından gelir. Küçük sürüm zinciri korur.',
+    suggest: 'Bugün hedefinin yalnızca 2 dakikalık hâlini yap.' },
   { key: 'zaman', label: 'Zaman bulamıyorum',
     reply: 'Zaman bulunmaz; mevcut bir alışkanlığa eklenir. Kahve, yol, yemek — günün çapaları hazır.',
     suggest: 'Eylemini bir çapaya bağla: "Kahvemi koyduktan sonra …" (2 dk).' },
   { key: 'cokhedef', label: 'Çok hedefim var',
-    reply: 'Çok hedef, çoğu zaman hiç hedef demektir. Diğerleri silinmez — bekleme listesine alınır.',
+    reply: 'Çok hedef, çoğu zaman hiç hedef demektir. Diğerleri silinmez; bekleme listesine alınır.',
     suggest: 'Tek bir yön seç; kalanları bekleme listesine yaz.' },
   { key: 'basari', label: 'Kendi başarımı unuttum',
     reply: 'Başkasının ölçüsüyle koşarken kendi çizgin silikleşir. Başarı, sana ait bir hayatta yeniden hareket edebilmek.',
-    suggest: 'Senin için başarının ne olduğunu tek cümleyle yaz.' }
+    suggest: 'Senin için başarının ne olduğunu tek cümleyle yaz.' },
+  { key: 'erteleme', label: 'Sürekli erteliyorum',
+    reply: 'Erteleme tembellik değil; iş büyük göründüğünde zihnin kendini koruması. İş küçülünce direnç de küçülür.',
+    suggest: 'Ertelediğin işin sadece ilk 2 dakikasını yap — gerisi bugünün konusu değil.' },
+  { key: 'sosyalmedya', label: 'Sosyal medyadan kopamıyorum',
+    reply: 'Bu bir irade sınavı değil; o uygulamalar dikkatini tutmak için tasarlandı. Savaşmak yerine araya mesafe koymak yeter.',
+    suggest: 'En çok açtığın uygulamayı ana ekrandan kaldır — silme, bir adım uzaklaştır (2 dk).' },
+  { key: 'uyku', label: 'Uyku düzenim bozuk',
+    reply: 'Uyku bir düğme değil, iniş pisti; beden sinyalle yavaşlar. Saati değil, kapanış sinyalini sabitlemeyi dene.',
+    suggest: 'Bu gece tek bir kapanış sinyali seç: ışığı kıs ya da telefonu uzağa şarja koy (2 dk).' }
 ];
-

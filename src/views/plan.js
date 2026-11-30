@@ -109,7 +109,7 @@ export function planView({ app, navigate }) {
     c.append(h, el('h2', '', '90 Günlük RESET Planı'));
     c.lastChild.style.cssText = 'color:var(--violet-deep);margin-top:4px';
     p(c, 'Yeni olan, ancak açılmış alana kurulur.', 'muted');
-    c.append(heroImg(dnaHero, 'Karmaşadan düzene geçen ışıktan DNA sarmalı — sembolik görsel',
+    c.append(heroImg(dnaHero, 'Karmaşadan düzene geçen DNA sarmalı illüstrasyonu — sembolik görsel',
       'Bu sarmal bir benzetme: soldaki karmaşa bugünkü yük, sağdaki düzen 90 günlük ritim. Genlerinle ilgisi yok.'));
     const grid = el('div', 'row wrap');
     grid.style.cssText = 'gap:10px;margin-top:16px';
@@ -152,7 +152,7 @@ export function planView({ app, navigate }) {
   /* 2 — Yaşam kodun ne diyor */
   {
     const c = section('YAŞAM KODUN NE DİYOR', plan.code?.title || (AXI_PROFILES[a.assessment.derived.profile]?.name || ''));
-    c.append(heroImg(codeSpiral, 'Altı işaretli ışık spirali — yaşam kodu diyagramı (sembolik)'));
+    c.append(heroImg(codeSpiral, 'Altı işaretli spiral — yaşam kodu diyagramı (sembolik)'));
     const g = el('div', 'grid2');
     g.style.marginTop = '12px';
     const b1 = el('div', 'card dim'); b1.append(el('div', 'eyebrow', 'ŞU ANKİ CÜMLE'), el('p', '', '“' + (plan.code?.runningCode || '') + '”'));
@@ -176,7 +176,7 @@ export function planView({ app, navigate }) {
   /* 4 — Yaşam kodu haritası + sembolik beyin */
   {
     const c = section('YAŞAM KODU HARİTASI', 'Altı alanda puanın');
-    c.append(heroImg(brainSchema, 'Neon beyin şeması: düzenli yeşil yarımküre, dağınık kehribar yarımküre, merkezde mor kristal — sembolik',
+    c.append(heroImg(brainSchema, 'Beyin şeması: düzenli nane-yeşili yarımküre, dağınık şeftali yarımküre, merkezde yeşil kristal — sembolik',
       'Yeşil taraf kurduğun düzen, kehribar taraf gürültü, kristal senin yazacağın kimlik cümlesi. Beyin ölçümü değil; benzetme.'));
     const dims = plan.map?.comments || {};
     const list = el('div');
@@ -227,7 +227,7 @@ export function planView({ app, navigate }) {
   /* 7 — Faz takvimi */
   {
     const c = section('FAZ TAKVİMİ', 'Boşalt · Kodla · Sabitle');
-    c.append(heroImg(phasePath, 'Üç perdelik ışık yolu: karmaşa, tek hat ve ritim, sakin yörünge — sembolik'));
+    c.append(heroImg(phasePath, 'Üç perdelik yol: karmaşa, tek hat ve ritim, sakin yörünge — sembolik'));
     const ms = el('div', 'row wrap');
     ms.style.cssText = 'gap:8px;margin-top:10px';
     for (const m of plan.calendar?.milestones || []) {
@@ -304,7 +304,7 @@ export function planView({ app, navigate }) {
   {
     const m = plan.motivation || {};
     const c = section('MOTİVASYON · KENDİ CÜMLELERİN', 'Bunları sen yazdın; sana geri okuyorum');
-    c.append(heroImg(bondImg, 'Bir ışık ipliğiyle bağlı iki silüet: bugünkü sen ve olmayı denediğin sen — sembolik'));
+    c.append(heroImg(bondImg, 'Bir iplikle bağlı iki silüet: bugünkü sen ve olmayı denediğin sen — sembolik'));
     const qs = [['Neden şimdi başlamak istiyorsun?', m.m1], ['90 gün sonra değiştiğini kimin görmesini istersin?', m.m2], ['Hayatından ne çıksa en çok rahatlarsın?', m.m3]];
     for (const [q, ans] of qs) {
       if (!ans) continue;

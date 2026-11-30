@@ -10,7 +10,7 @@
  */
 
 const COL = {
-  violet: [124, 108, 240], glow: [207, 197, 255], sage: [111, 174, 143],
+  violet: [31, 122, 92], glow: [205, 238, 221], sage: [111, 174, 143],
   mint: [120, 220, 170], amber: [217, 160, 95], red: [226, 112, 112],
   blue: [110, 150, 235], white: [235, 232, 250]
 };
@@ -235,7 +235,7 @@ export function createBrainScene(canvas, getOpts) {
     facets.forEach(([fx, fy], i) => { const X = cx + fx * s, Y = cy + fy * s; i ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y); });
     ctx.closePath();
     const grad = ctx.createLinearGradient(cx - s, cy - s, cx + s, cy + s);
-    grad.addColorStop(0, rgba(COL.glow, 0.95)); grad.addColorStop(0.55, rgba(COL.violet, 0.9)); grad.addColorStop(1, rgba([79, 65, 163], 0.95));
+    grad.addColorStop(0, rgba(COL.glow, 0.95)); grad.addColorStop(0.55, rgba(COL.violet, 0.9)); grad.addColorStop(1, rgba([24, 90, 69], 0.95));
     ctx.fillStyle = grad;
     ctx.shadowColor = rgba(COL.violet, 0.9); ctx.shadowBlur = 26 * glow;
     ctx.fill(); ctx.shadowBlur = 0;

@@ -24,7 +24,9 @@ export function moreView({ app, navigate }) {
 
   const list = el('div', 'choice-list');
   const items = [
+    ['Karakterimi değiştir', 'Kadın / erkek karakter', 'heart', '/karakter'],
     ['Değerlendirme', '31 soru + profil — planın kaynağı, yeniden ölçüm', 'compass', '/kesif'],
+    ['Rahatla', 'Stres, endişe, öfke için kısa rehberli duraklar', 'wind', '/azalt'],
     ['90 Günlük Takvim', 'Gün takvimi, haftalık rota, bekleme listesi', 'map', '/yolculuk'],
     ['Hayat Oyunu', 'Altı bileşen, zihin haritası, görevler', 'spark', '/oyun'],
     ['Nefes & Odak', 'Üç kısa rehberli seans', 'wind', '/nefes'],
@@ -165,7 +167,7 @@ export function dataView({ app, navigate }) {
 
   /* Sil */
   const delCard = el('article', 'card');
-  delCard.style.borderColor = '#e0b9b9';
+  delCard.style.borderColor = '#f3d9d4';
   delCard.append(el('h3', '', 'Verilerimi sil'),
     el('p', 'small muted', 'Bu cihazdaki tüm AXIOM × RESET verisi silinir. Geri alınamaz — önce yedek almayı düşün.'));
   const delB = btn('btn ghost small-btn', 'Tümünü sil…', () => {

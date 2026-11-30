@@ -1,8 +1,9 @@
 /**
  * Açılış sayfası (uygulama öncesi tanıtım) — Scrolltide kalıbı:
- * tek rAF döngüsü + pin'li "kendini çizen rota" sahnesi (drawn path).
- * Scroll anı: Gün 1 → Gün 90 rotası üç faz hâlinde mürekkeplenir,
- * sürücü nokta çizgiye biner, gün sayacı 90'a tırmanır.
+ * tek rAF döngüsü + pin'li "kendini çizen yükseliş haritası" sahnesi (drawn path).
+ * Akış: kahraman → dert → AXIOM nedir → RESET kuramı → harita → programlar → AXI → kapanış.
+ * Scroll anı: sıkışmışlıktan zirveye yükselen rota üç faz hâlinde mürekkeplenir,
+ * yürüyen nokta çizgiye biner, gün sayacı 90'a tırmanır.
  * reduced-motion / no-fx: rota tamam hâliyle durur, reveal'lar anında görünür.
  */
 import { el, btn, icon } from '../ui/dom.js';
@@ -25,12 +26,37 @@ function pinProgress(elm) {
 
 /* Rota fazları — gün aralıkları anlatı içindir (L kişiye göre 14/21/28 olabilir) */
 const LEGS = [
-  { name: 'Boşalt', days: [1, 21], text: 'Yer aç: her gün tek bir fazlalığı çıkar.' },
-  { name: 'Kodla', days: [22, 63], text: 'Tek yeni alışkanlık — her gün aynı anda, küçük hâliyle.' },
-  { name: 'Sabitle', days: [64, 90], text: 'Zor haftalarda da sürdür; 90. gün yeniden ölç.' }
+  {
+    name: 'Boşalt', days: [1, 21],
+    text: 'İlk haftalarda yeni hiçbir şey eklemezsin. Her gün hayatından tek bir fazlalığı çıkarır, kendine yer açarsın.'
+  },
+  {
+    name: 'Kodla', days: [22, 63],
+    text: 'Açılan alana tek bir yeni alışkanlık yerleştirirsin. Onu günündeki sabit bir âna bağlar, küçük hâliyle tekrar edersin.'
+  },
+  {
+    name: 'Sabitle', days: [64, 90],
+    text: 'Alışkanlığını zor haftalarda da sürdürürsün. Doksanıncı günde başladığın noktayı yeniden ölçer, farkı kendin görürsün.'
+  }
 ];
 // 0.00–0.08  sahne yerleşir · 0.08–0.92  üç faz sırayla çizilir · 0.92–1.00  çıkış payı
 const WINDOW = [0.08, 0.92];
+
+/* RESET kuramı — beş harf, beş adım (prototipteki çerçevenin tanıtımı) */
+const RESET = [
+  ['R', 'Röntgen', 'Önce fotoğraf çekilir. Otuz bir soruluk değerlendirme, günündeki yükü ve alışkanlıklarını altı boyutta önüne serer.'],
+  ['E', 'Eksilt', 'Yeni bir şey eklemeden önce yük azaltılır. Her gün tek bir fazlalığı bırakır, kendine alan açarsın.'],
+  ['S', 'Seç', 'Başkalarının ölçüsü bir kenara konur. Kendine ait, tek cümlelik bir yön seçersin.'],
+  ['E', 'Eşle', 'Yeni alışkanlığın, günündeki sabit bir âna bağlanır. Böylece iradene değil, düzenine yaslanırsın.'],
+  ['T', 'Tekrarla', 'Seçtiğin adımı küçük hâliyle her gün tekrar edersin. Doksanıncı günde yeniden ölçer, farkı kendin görürsün.']
+];
+
+function section(eyebrow, title) {
+  const s = el('section', 'lp-sec lp-reveal');
+  s.append(el('div', 'eyebrow', eyebrow));
+  if (title) s.append(el('h2', 'lp-h2', title));
+  return s;
+}
 
 export function landingView({ app, navigate }) {
   const { scene, body } = makeScene({ nav: false, fab: false });
@@ -63,19 +89,20 @@ export function landingView({ app, navigate }) {
   hero.append(duo,
     el('div', 'eyebrow lp-center', 'KİŞİSEL DEĞİŞİM PROGRAMI'),
     h1,
-    el('p', 'lp-sub', 'Ne istediğini biliyorsun ama günler aynı şekilde akıp gidiyor. Sorun irade değil — elinde bir yapı yok. AXIOM o yapıyı kurar: önce seni anlar, sonra sana özel bir plan çıkarır, her gün yanında yürür.'),
-    btn('btn block lp-cta', 'Başlayalım', go),
-    el('p', 'small muted lp-center', 'Bir program, garanti değil. Küçük adımlar — senin hızında.'));
+    el('p', 'lp-sub', 'Ne istediğini biliyorsun ama günler aynı şekilde akıp gidiyor. Sorun iraden değil — elinde bir yapı yok. AXIOM o yapıyı kurar: önce seni tanır, sonra sana özel bir plan çıkarır ve her gün yanında yürür.'),
+    btn('btn block lp-cta', 'AXIOM’u tanı', () => {
+      body.querySelector('.lp-what')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }),
+    el('p', 'small muted lp-center', 'Bu bir program; bir garanti değil. Küçük adımlarla, senin hızında ilerler.'));
   body.append(hero);
 
   /* ---------- dert ---------- */
-  const pain = el('section', 'lp-sec lp-reveal');
-  pain.append(el('div', 'eyebrow', 'TANIDIK GELDİ Mİ?'));
+  const pain = section('TANIDIK GELDİ Mİ?');
   const painCard = el('article', 'card');
   for (const [ic, t, d] of [
-    ['layers', 'Sıkışmış hissediyorsun', 'Değişmek istiyorsun ama nereden başlayacağın belirsiz.'],
-    ['spark', 'Başlayıp bırakıyorsun', 'Heves geliyor; iki hafta sonra eski düzen geri dönüyor.'],
-    ['wind', 'Günler akıp gidiyor', 'Akşam olunca "bugün ne yaptım ki?" diyorsun.']
+    ['layers', 'Sıkışmış hissediyorsun', 'Değişmek istiyorsun ama nereden başlayacağını bilmiyorsun.'],
+    ['spark', 'Başlayıp bırakıyorsun', 'Heves geliyor; iki hafta sonra eski düzen sessizce geri dönüyor.'],
+    ['wind', 'Günler akıp gidiyor', 'Akşam olduğunda kendine "bugün ne yaptım ki?" diye soruyorsun.']
   ]) {
     const row = el('div', 'gain-row');
     const ib = el('span', 'ic'); ib.append(icon(ic));
@@ -84,16 +111,41 @@ export function landingView({ app, navigate }) {
     painCard.append(row);
   }
   pain.append(painCard,
-    el('p', 'small muted', 'Üçü de aynı şeyin belirtisi: gün, senin yerine karar veriyor. Aşağıdaki çizgi, kararı geri almanın yolu.'));
+    el('p', 'small muted', 'Üçü de aynı şeyin belirtisidir: günün, senin yerine karar veriyor. AXIOM tam bu noktada devreye girer.'));
   body.append(pain);
 
-  /* ---------- ÇİZİLEN ROTA (pin'li sahne) ---------- */
+  /* ---------- AXIOM nedir? ---------- */
+  const what = section('AXIOM NEDİR?', 'Tek bir doğrudan yola çıkan bir yöntem.');
+  what.classList.add('lp-what');
+  what.append(
+    el('p', 'lp-body', 'Aksiyom, kanıt gerektirmeyen başlangıç doğrusu demektir. AXIOM’un bütün yöntemi tek cümlelik bir aksiyomun üzerine kuruludur:'),
+    el('div', 'lp-formula', 'ALAN = KAPASİTE − YÜK'),
+    el('p', 'lp-body', 'Değişemiyorsan tembel olduğun için değil, günün dolu olduğu için değişemiyorsun. Yeni bir hayat, dolu bir güne sığmaz. Bu yüzden AXIOM işe bir şey ekleyerek değil, önce yer açarak başlar.'),
+    el('p', 'small muted', 'Bu bir düşünme metaforudur; bilimsel bir ölçüm iddiası taşımaz.'));
+  body.append(what);
+
+  /* ---------- RESET kuramı ---------- */
+  const reset = section('RESET KURAMI NEDİR?', 'Beş harf, beş adım.');
+  reset.append(el('p', 'lp-body', 'RESET, bu aksiyomu günlük hayata çeviren çerçevedir. Adını, sırayla attığın beş adımın baş harflerinden alır:'));
+  const letters = el('article', 'card lp-letters');
+  for (const [letter, name, desc] of RESET) {
+    const row = el('div', 'lp-letter');
+    const tx = el('div');
+    tx.append(el('strong', '', name), el('p', '', desc));
+    row.append(el('b', '', letter), tx);
+    letters.append(row);
+  }
+  reset.append(letters,
+    el('p', 'small muted', 'RESET bir terapi ya da tanı aracı değildir; kendi hayatın üzerinde çalışan yapılandırılmış bir düşünme ve uygulama çerçevesidir.'));
+  body.append(reset);
+
+  /* ---------- YÜKSELİŞ HARİTASI (pin'li sahne) ---------- */
   const stage = el('section', 'lp-stage');
   stage.setAttribute('aria-labelledby', 'lp-route-title');
   const pin = el('div', 'lp-pin');
   const routeHead = el('div', 'lp-route-head');
   routeHead.append(
-    el('h2', '', '90 gün, tek çizgi'),
+    el('h2', '', 'Sıkışmışlıktan kendi başarına'),
     el('p', 'lp-readout mono', ''));
   routeHead.id = 'lp-route-title';
   const dayB = el('b', '', '1');
@@ -103,20 +155,37 @@ export function landingView({ app, navigate }) {
 
   const svgWrap = el('div', 'lp-svg');
   svgWrap.innerHTML =
-    '<svg viewBox="0 0 360 520" role="img" aria-label="90 günlük yol: Boşalt, Kodla ve Sabitle fazları tek çizgide.">' +
-    '<g class="ghost" fill="none" stroke="#141c17" stroke-opacity=".10" stroke-width="1.5" stroke-dasharray="3 7">' +
-    '<path d="M44 46 C 170 86, 304 96, 302 176"/>' +
-    '<path d="M302 176 C 300 268, 62 252, 60 342"/>' +
-    '<path d="M60 342 C 58 436, 248 424, 314 478"/></g>' +
-    '<g class="legs" fill="none" stroke-width="3" stroke-linecap="round">' +
-    '<path pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="1" stroke="#9ad6bd" d="M44 46 C 170 86, 304 96, 302 176"/>' +
-    '<path pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="1" stroke="#3fae8c" d="M302 176 C 300 268, 62 252, 60 342"/>' +
-    '<path pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="1" stroke="#1f7a5c" d="M60 342 C 58 436, 248 424, 314 478"/></g>' +
+    '<svg viewBox="0 0 360 440" role="img" aria-label="Doksan günlük yükseliş haritası: Boşalt, Kodla ve Sabitle fazları, aşağıdan zirveye tırmanan tek bir çizgide.">' +
+    // kontur hissi: arkadaki iki yumuşak sırt + zemin çizgileri
+    '<g aria-hidden="true">' +
+    '<path d="M0 440 L0 408 C 90 396, 170 330, 232 262 C 286 203, 318 136, 344 92 L360 72 L360 440 Z" fill="#eef6f1"/>' +
+    '<path d="M0 440 L0 426 C 110 416, 196 364, 258 304 C 308 256, 334 198, 352 160 L360 150 L360 440 Z" fill="#e2efe8"/>' +
+    '<g stroke="#141c17" stroke-opacity=".05"><line x1="0" y1="350" x2="360" y2="350"/><line x1="0" y1="260" x2="360" y2="260"/><line x1="0" y1="170" x2="360" y2="170"/><line x1="0" y1="80" x2="360" y2="80"/></g>' +
+    '</g>' +
+    // hayalet rota (tamamının izi)
+    '<g class="ghost" fill="none" stroke="#141c17" stroke-opacity=".12" stroke-width="1.5" stroke-dasharray="3 7">' +
+    '<path d="M30 388 C 62 384, 74 356, 98 348 C 112 343, 122 316, 132 300"/>' +
+    '<path d="M132 300 C 150 272, 158 282, 180 258 C 202 234, 214 208, 236 186"/>' +
+    '<path d="M236 186 C 256 168, 260 148, 284 128 C 302 113, 314 96, 326 80"/></g>' +
+    // çizilen üç faz
+    '<g class="legs" fill="none" stroke-width="3.5" stroke-linecap="round">' +
+    '<path pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="1" stroke="#9ad6bd" d="M30 388 C 62 384, 74 356, 98 348 C 112 343, 122 316, 132 300"/>' +
+    '<path pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="1" stroke="#3fae8c" d="M132 300 C 150 272, 158 282, 180 258 C 202 234, 214 208, 236 186"/>' +
+    '<path pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="1" stroke="#1f7a5c" d="M236 186 C 256 168, 260 148, 284 128 C 302 113, 314 96, 326 80"/></g>' +
+    // zirve bayrağı
+    '<g aria-hidden="true"><line x1="326" y1="80" x2="326" y2="50" stroke="#1f7a5c" stroke-width="2"/>' +
+    '<path d="M326 50 L348 57 L326 64 Z" fill="#1f7a5c"/></g>' +
+    // kilometre taşları
     '<g fill="#fff" stroke="#1f7a5c" stroke-width="2">' +
-    '<circle cx="44" cy="46" r="5"/><circle cx="302" cy="176" r="5"/><circle cx="60" cy="342" r="5"/><circle cx="314" cy="478" r="5"/></g>' +
+    '<circle cx="30" cy="388" r="5"/><circle cx="132" cy="300" r="5"/><circle cx="236" cy="186" r="5"/><circle cx="326" cy="80" r="5"/></g>' +
+    // etiketler
     '<g class="lp-mile" fill="#5a6b63" font-size="11">' +
-    '<text x="44" y="30">GÜN 1</text><text x="258" y="166">BOŞALT ✓</text>' +
-    '<text x="76" y="334">KODLA ✓</text><text x="238" y="500">GÜN 90 — YENİDEN ÖLÇ</text></g>' +
+    '<text x="24" y="372">GÜN 1 — BUGÜN</text>' +
+    '<text x="24" y="412" font-size="10" fill="#8a978f">Yük fazla, alan dar.</text>' +
+    '<text x="140" y="318">BOŞALT ✓</text>' +
+    '<text x="244" y="206">KODLA ✓</text>' +
+    '<text x="334" y="42" text-anchor="end">GÜN 90 — KENDİ TANIMINLA BAŞARI</text></g>' +
+    // yürüyen nokta
     '<g class="rider"><circle r="12" fill="#1f7a5c" opacity=".22"/><circle r="5" fill="#1f7a5c"/><circle r="2" fill="#fff"/></g>' +
     '</svg>';
 
@@ -129,22 +198,20 @@ export function landingView({ app, navigate }) {
   step.append(stepT, stepB);
 
   pin.append(routeHead, svgWrap, bars, step,
-    el('p', 'small muted lp-center', 'Gün kaçırmak hiçbir şeyi sıfırlamaz — çizgi kaldığı yerden devam eder.'));
+    el('p', 'small muted lp-center', 'Bu temsilî bir haritadır; gerçek ilerleme düz bir çizgi değildir. Gün kaçırmak hiçbir şeyi sıfırlamaz — yol, kaldığı yerden devam eder.'));
   stage.append(pin);
   body.append(stage);
 
   /* ---------- iki program ---------- */
-  const progs = el('section', 'lp-sec lp-reveal');
-  progs.append(el('div', 'eyebrow', 'İKİ PROGRAM'),
-    el('h2', 'lp-h2', 'Sana hangisi uygun?'));
+  const progs = section('İKİ PROGRAM', 'Sana hangisi uygun?');
   const list = el('div', 'stack');
   list.append(
     programCard(IMG.cover90, '90 GÜN', '90 Günde Kendini Değiştir',
-      'Köklü değişim isteyenler için: yaşam kodunu çıkar, sana özel tarihli eylem planınla gün gün ilerle.', go),
+      'Köklü bir değişim isteyenler için hazırlandı: yaşam kodunu çıkarırsın, sana özel tarihli eylem planınla gün gün ilerlersin.', go),
     programCard(IMG.cover21, '21 GÜN', '21 Günde Kendini Değiştir',
-      'Hızlı bir başlangıç isteyenler için: günde 10–15 dakika — bir soru, küçük bir eylem, akşam gözlemi.', go));
+      'Hızlı bir başlangıç isteyenler için hazırlandı: günde 10–15 dakikada bir soru, küçük bir eylem ve kısa bir akşam gözlemi.', go));
   progs.append(list,
-    el('p', 'small muted', 'Kararsızsan: nedenlere inmek istiyorsan 90 Gün, önce küçük bir zafer istiyorsan 21 Gün. İstediğin an diğerine geçebilirsin.'));
+    el('p', 'small muted', 'Kararsızsan şöyle düşün: nedenlere inip hayatını yeniden kurmak istiyorsan 90 Gün, önce küçük bir zafer istiyorsan 21 Gün sana göredir. İstediğin an diğerine geçebilirsin.'));
   body.append(progs);
 
   /* ---------- AXI + dürüst çerçeve ---------- */
@@ -154,7 +221,7 @@ export function landingView({ app, navigate }) {
   axiIm.src = IMG.axiGreen; axiIm.alt = ''; axiIm.loading = 'lazy';
   const hTx = el('div');
   hTx.append(el('strong', '', 'Yanında AXI var'),
-    el('p', 'small muted', 'Takıldığında köşedeki balondan yaz: erteleme, uyku, sosyal medya, zor günler. Senaryolu bir rehber — yazdıkların cihazından çıkmaz.'));
+    el('p', 'small muted', 'Takıldığın her an köşedeki balondan yazabilirsin: erteleme, uyku, sosyal medya, zor günler. AXI senaryolu bir rehberdir; yazdıkların cihazından çıkmaz.'));
   hCard.append(axiIm, hTx);
   honest.append(hCard, el('p', 'small muted', DISCLAIMERS.general));
   body.append(honest);
@@ -163,7 +230,7 @@ export function landingView({ app, navigate }) {
   const close = el('section', 'lp-close lp-reveal');
   close.append(
     el('div', 'lp-word', 'AXIOM'),
-    el('p', 'lp-sub lp-center', 'Karar bir cümle: bugün küçük bir adım.'),
+    el('p', 'lp-sub lp-center', 'Artık AXIOM’u tanıyorsun. Şimdi sıra sende: önce seninle tanışalım, sonra 31 soruyla fotoğrafını çekelim ve planını birlikte kuralım.'),
     btn('btn block lp-cta', 'Başlayalım', go),
     el('p', 'small muted lp-center', DISCLAIMERS.data));
   body.append(close);

@@ -35,7 +35,45 @@ function pathAt(pts, t) {
 
 const LEAF_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20C4 10 10 4 20 4c0 10-6 16-16 16Z" fill="#3fae8c"/><path d="M4 20 15 9" stroke="#1f7a5c" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg>';
 
-export function createHero({ onLearn }) {
+/**
+ * Başlığın arkasında dönen cam pusula. Beyaz zeminde üretildi; multiply ile beyaz kaybolur,
+ * böylece alfa kanalı gerekmez. Hareketsiz modda yalnız poster görünür, video hiç yüklenmez.
+ */
+function createBgVideo(media, still) {
+  const wrap = el('div', 'lp-hvid');
+  wrap.setAttribute('aria-hidden', 'true');
+  if (!media) return { wrap, setVisible() {} };
+  const poster = document.createElement('img');
+  poster.src = media.poster; poster.alt = ''; poster.decoding = 'async';
+  wrap.append(poster);
+  if (still) return { wrap, setVisible() {} };
+
+  const v = document.createElement('video');
+  v.muted = true; v.loop = true; v.playsInline = true; v.autoplay = true;
+  v.setAttribute('muted', ''); v.setAttribute('playsinline', '');
+  v.preload = 'auto';
+  v.poster = media.poster;
+  for (const [src, type] of [[media.webm, 'video/webm; codecs=vp9'], [media.mp4, 'video/mp4']]) {
+    const s = document.createElement('source');
+    s.src = src; s.type = type;
+    v.append(s);
+  }
+  v.addEventListener('playing', () => wrap.classList.add('live'), { once: true });
+  wrap.append(v);
+  let visible = true;
+  const tryPlay = () => v.play?.().catch(() => { /* otomatik oynatma engellendi: poster kalır */ });
+  tryPlay();
+  return {
+    wrap,
+    setVisible(on) {
+      if (on === visible) return;
+      visible = on;
+      if (on) tryPlay(); else v.pause();
+    }
+  };
+}
+
+export function createHero({ onLearn, media, still = false }) {
   const root = el('header', 'lp-hero2');
   const col = el('div', 'lp-hcol');
   const kicker = el('div', 'lp-kicker mono', 'AXIOM × RESET');
@@ -68,7 +106,8 @@ export function createHero({ onLearn }) {
   col.append(kicker, holder, sub, cta);
   const leaf = el('div', 'lp-leaf');
   leaf.innerHTML = LEAF_SVG;
-  root.append(col, leaf);
+  const bg = createBgVideo(media, still);
+  root.append(bg.wrap, col, leaf);
 
   let S = null, shown = 0, measured = false, finished = false;
 
@@ -188,6 +227,8 @@ export function createHero({ onLearn }) {
     const fs = S.hfs;
     const o = clamp((top - (navH + 0.55 * fs)) / (1.35 * fs));
     col.style.opacity = String(o);
+    bg.wrap.style.opacity = String(o);
+    bg.setVisible(o > 0.02);
   }
 
   return { root, update, resize, skip, fade };

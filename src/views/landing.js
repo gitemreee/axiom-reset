@@ -17,6 +17,9 @@ import { DISCLAIMERS } from '../content/strings.js';
 import { createHero } from './lp/hero.js';
 import { createStory } from './lp/story.js';
 import { createManifesto } from './lp/manifesto.js';
+import compassWebm from '../assets/video/compass-loop.webm';
+import compassMp4 from '../assets/video/compass-loop.mp4';
+import compassPoster from '../assets/video/compass-poster.webp';
 
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const frameK = (w, dt) => 1 - (1 - w) ** (dt / 16.67);
@@ -123,16 +126,17 @@ export function landingView({ app, navigate }) {
   let S = measure();
   let storyTop = 0, storyH = 1, maniTop = 0, maniH = 1;
 
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches || store.ui.reducedFx;
   const story = createStory({ chipSrc: IMG.cover90 });
   const hero = createHero({
+    still,
+    media: { webm: compassWebm, mp4: compassMp4, poster: compassPoster },
     onLearn: () => scrollTo({ top: storyTop + 0.09 * (storyH - S.H), behavior: 'smooth' })
   });
   story.section.prepend(hero.root);
   const mani = createManifesto({ IMG });
   const info = buildInfo(go);
   body.append(nav, story.section, mani.section, info);
-
-  const still = matchMedia('(prefers-reduced-motion: reduce)').matches || store.ui.reducedFx;
 
   function applySizes() {
     S = measure();

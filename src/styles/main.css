@@ -578,7 +578,14 @@ body[data-no-fx] .axi,body[data-no-fx] .axi *,body[data-no-fx] .axi-wrap::after,
 .lp-story{position:relative;height:1200svh;width:100vw;margin-left:calc(50% - 50vw)}
 .lp-stage2{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:#fff}
 .lp-hero2{position:absolute;top:0;left:0;width:100%;height:100vh;height:100svh;z-index:9;pointer-events:none}
-.lp-hcol{position:absolute;left:0;right:0;top:calc(41% - var(--hfs) * .6px - 34px);display:grid;justify-items:center;
+.lp-hvid{position:absolute;left:50%;top:41%;width:min(94vw,74svh,760px);aspect-ratio:1;translate:-50% -50%;
+  z-index:0;pointer-events:none;mix-blend-mode:multiply;
+  -webkit-mask-image:radial-gradient(closest-side,#000 72%,transparent 100%);mask-image:radial-gradient(closest-side,#000 72%,transparent 100%)}
+.lp-hvid > *{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.38}
+.lp-hvid video{opacity:0;transition:opacity 1.2s var(--ease)}
+.lp-hvid.live video{opacity:.38}
+.lp-hvid.live img{opacity:0;transition:opacity 1.2s var(--ease)}
+.lp-hcol{z-index:1;position:absolute;left:0;right:0;top:calc(41% - var(--hfs) * .6px - 34px);display:grid;justify-items:center;
   gap:14px;padding:0 16px;text-align:center}
 .lp-kicker{font-size:12px;letter-spacing:.22em;color:var(--g-700)}
 .lp-hhold{position:relative;width:100%;height:calc(var(--hfs) * 1.2px)}

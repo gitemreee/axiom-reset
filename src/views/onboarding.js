@@ -5,7 +5,7 @@
  *   3 "Sana hangisi uygun?" — iki programın dürüst karşılaştırması
  * Değerlendirme giriş kapısı değil; 90 gün programının içinden başlar.
  */
-import { el, btn, icon, toast } from '../ui/dom.js';
+import { el, btn, toast } from '../ui/dom.js';
 import { makeScene } from '../app/app.js';
 import { store } from '../app/store.js';
 import { IMG, characterSrc } from '../ui/character.js';
@@ -17,7 +17,7 @@ export function onboardingView({ app, navigate }) {
   app.append(scene);
 
   const rail = el('div', 'progress-rail');
-  for (let i = 0; i < 3; i++) rail.append(el('i'));
+  for (let i = 0; i < 2; i++) rail.append(el('i'));
   const stage = el('div', 'onb-stage');
   body.append(rail, stage);
 
@@ -31,60 +31,10 @@ export function onboardingView({ app, navigate }) {
     }
   };
 
-  /* 1 — Açılış: amaç. İnsan karakter ikilisi, AXI yok. */
-  function stepWelcome() {
-    setP(1);
-    const duo = el('div', 'char-duo');
-    for (const kind of ['kadin', 'erkek']) {
-      const ph = el('div', 'ph');
-      const im = document.createElement('img');
-      im.src = characterSrc(kind); im.alt = '';
-      ph.setAttribute('aria-hidden', 'true');
-      ph.append(im);
-      duo.append(ph);
-    }
-    const kicker = el('div', 'eyebrow onb-kicker', 'KİŞİSEL DEĞİŞİM PROGRAMI');
-    const h = el('h1', 'onb-title');
-    h.append('Olduğun yerden, ', el('em', 'serif-i', 'olmak istediğin'), ' yere.');
-    const p = el('p', 'onb-sub', 'Ne istediğini biliyorsun ama günler aynı şekilde akıp gidiyor. Sorun irade değil — elinde bir yapı yok. Bu program o yapıyı kurar: önce seni anlar, sonra sana özel bir plan çıkarır, her gün yanında yürür.');
-
-    const pain = el('article', 'card');
-    pain.append(el('div', 'eyebrow', 'TANIDIK GELDİ Mİ?'));
-    for (const [ic, t, d] of [
-      ['layers', 'Sıkışmış hissediyorsun', 'Değişmek istiyorsun ama nereden başlayacağın belirsiz.'],
-      ['spark', 'Başlayıp bırakıyorsun', 'Heves geliyor; iki hafta sonra eski düzen geri dönüyor.'],
-      ['wind', 'Günler akıp gidiyor', 'Akşam olunca "bugün ne yaptım ki?" diyorsun.']
-    ]) {
-      const row = el('div', 'gain-row');
-      const ib = el('span', 'ic'); ib.append(icon(ic));
-      const tx = el('div'); tx.append(el('strong', '', t), el('small', '', d));
-      row.append(ib, tx);
-      pain.append(row);
-    }
-
-    const how = el('article', 'card');
-    how.append(el('div', 'eyebrow', 'NASIL ÇALIŞIR'));
-    for (const [ic, t, d] of [
-      ['compass', 'Önce anla', 'Kısa bir değerlendirme yaşam kodunu çıkarır: seni neyin tuttuğunu, neyin ilerlettiğini görürsün.'],
-      ['map', 'Sonra planla', 'Cevaplarından sana özel, tarihli bir eylem planı kurulur — ne zaman ne yapacağın belli olur.'],
-      ['sun', 'Her gün küçük adım', 'Sabah · gün içi · akşam; 2 madde yeter. Gün kaçırmak hiçbir şeyi sıfırlamaz.']
-    ]) {
-      const row = el('div', 'gain-row');
-      const ib = el('span', 'ic'); ib.append(icon(ic));
-      const tx = el('div'); tx.append(el('strong', '', t), el('small', '', d));
-      row.append(ib, tx);
-      how.append(row);
-    }
-
-    const go = btn('btn block', 'Başlayalım', stepSignin);
-    const note = el('p', 'small muted', 'Bir program, garanti değil. Küçük adımlar — senin hızında.');
-    note.style.textAlign = 'center';
-    swap(duo, kicker, h, p, pain, how, go, note);
-  }
-
-  /* 2 — Giriş ekranı: isim + karakter (yerel; Android'de hesapla giriş gelecek) */
+  /* 1 — Giriş ekranı: isim + karakter (yerel; Android'de hesapla giriş gelecek).
+     Tanıtım/amaç anlatımı artık açılış sayfasında (landing.js). */
   function stepSignin() {
-    setP(2);
+    setP(1);
     const h = el('h1', 'onb-title', 'Seninle tanışalım');
     const p = el('p', 'onb-sub', 'Adın planının kapağına yazılır; karakterin programın boyunca seninle yürür. İkisini de sonra değiştirebilirsin.');
 
@@ -123,9 +73,9 @@ export function onboardingView({ app, navigate }) {
     setTimeout(() => inp.focus(), 350);
   }
 
-  /* 3 — Sana hangisi uygun? */
+  /* 2 — Sana hangisi uygun? */
   function stepProgram() {
-    setP(3);
+    setP(2);
     const h = el('h1', 'onb-title', 'Sana hangisi uygun?');
     const p = el('p', 'onb-sub', 'İkisi ayrı program. Birini seç; istediğin an diğerine de geçebilirsin.');
     const list = el('div', 'stack');
@@ -149,7 +99,7 @@ export function onboardingView({ app, navigate }) {
     navigate(path);
   }
 
-  stepWelcome();
+  stepSignin();
   return null;
 }
 

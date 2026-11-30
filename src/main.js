@@ -4,6 +4,7 @@ import './styles/main.css';
 import { boot, registerRoute } from './app/app.js';
 import { store } from './app/store.js';
 import { onboardingView } from './views/onboarding.js';
+import { landingView } from './views/landing.js';
 import { todayView } from './views/today.js';
 import { protocolView } from './views/protocol.js';
 import { assessView } from './views/assess.js';
@@ -18,7 +19,8 @@ import { reduceView } from './views/reduce.js';
 import { program90View } from './views/program90.js';
 import { characterView } from './views/character.js';
 
-registerRoute('/', store.ui.onboarded ? todayView : onboardingView);
+registerRoute('/', store.ui.onboarded ? todayView : landingView);
+registerRoute('/tanitim', landingView);
 registerRoute('/hosgeldin', onboardingView);
 registerRoute('/bugun', todayView);
 registerRoute('/protokol', protocolView);

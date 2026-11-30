@@ -37,7 +37,7 @@ html,body{background:#ffffff}
 html{height:100%;scroll-padding-top:72px;scroll-padding-bottom:calc(150px + env(safe-area-inset-bottom))}
 body{margin:0;min-height:100%;color:var(--ink);
   font:16px/1.6 var(--font-body);letter-spacing:-.01em;
-  -webkit-font-smoothing:antialiased;overflow-x:hidden}
+  -webkit-font-smoothing:antialiased;overflow-x:clip}
 h1,h2,h3,h4{font-family:var(--font-head);margin:0;line-height:1.1;letter-spacing:-.02em}
 p{margin:0;overflow-wrap:anywhere}
 button{font:inherit;cursor:pointer;border:0;background:none;color:inherit;-webkit-tap-highlight-color:transparent}
@@ -541,3 +541,47 @@ details.fold[open] summary::after{content:'−'}
 }
 body[data-no-fx] .scene-canvas{display:none}
 body[data-no-fx] .axi,body[data-no-fx] .axi *,body[data-no-fx] .axi-wrap::after,body[data-no-fx] .scene{animation:none!important}
+
+/* ---------- Açılış sayfası (lp) — Scrolltide kalıbı, tek vurgu yeşil ---------- */
+.lp{padding:0 var(--pad) 40px;gap:0}
+.lp-top{display:flex;align-items:center;justify-content:space-between;padding:14px 0 4px}
+.lp-top .brand{display:inline-flex;align-items:center;gap:9px;font:800 16px var(--font-head);letter-spacing:.14em}
+.lp-top .brand .mark{width:10px;height:10px;border-radius:50%;background:var(--g-700)}
+.lp-hero{display:grid;gap:16px;justify-items:center;text-align:center;padding:14px 0 46px}
+.lp-hero .char-duo{width:min(400px,92%)}
+.lp-title{font-size:clamp(30px,8vw,52px);line-height:1.06;letter-spacing:-.02em;max-width:560px}
+.lp-title .serif-i{font-size:1.06em}
+.lp-sub{color:var(--ink-soft);font-size:16px;line-height:1.7;max-width:480px}
+.lp-center{text-align:center}
+.lp-cta{max-width:380px;width:100%}
+.lp-sec{display:grid;gap:14px;max-width:560px;width:100%;margin:0 auto;padding:30px 0}
+.lp-h2{font-size:clamp(23px,5.6vw,30px);letter-spacing:-.01em}
+.lp-reveal{opacity:0;translate:0 20px;transition:opacity .7s var(--ease),translate .7s var(--ease)}
+.lp-reveal.in{opacity:1;translate:0 0}
+.lp-axi{display:flex;gap:14px;align-items:center}
+.lp-axi img{width:64px;height:64px;border-radius:50%;object-fit:cover;background:var(--g-50);mix-blend-mode:multiply;flex-shrink:0}
+/* pin'li rota sahnesi */
+.lp-stage{position:relative;height:320svh;margin:0 calc(-1 * var(--pad))}
+.lp-pin{position:sticky;top:0;height:100svh;overflow:hidden;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:10px;padding:18px var(--pad);background:var(--g-50)}
+.lp-route-head{text-align:center;display:grid;gap:6px}
+.lp-route-head h2{font-size:clamp(24px,6vw,32px);letter-spacing:-.01em}
+.lp-readout{font-family:var(--font-mono);font-size:12px;letter-spacing:.14em;color:var(--ink-soft);text-transform:uppercase}
+.lp-readout b{font-variant-numeric:tabular-nums;color:var(--g-700);font-size:15px}
+.lp-svg{width:min(420px,100%);flex:0 1 auto;min-height:0}
+.lp-svg svg{display:block;width:100%;height:auto;max-height:52svh}
+.lp-mile text{font-family:var(--font-mono);letter-spacing:.06em}
+.lp-bars{display:flex;gap:6px;width:min(280px,70%)}
+.lp-bars i{flex:1;height:4px;border-radius:3px;background:var(--line);position:relative;overflow:hidden}
+.lp-bars i::after{content:'';position:absolute;inset:0;background:var(--g-700);transform-origin:left;
+  transform:scaleX(var(--f,0))}
+.lp-bars i.full::after{transform:scaleX(1)}
+.lp-step{text-align:center;min-height:64px;max-width:420px}
+.lp-step h3{font-size:18px;color:var(--g-800)}
+.lp-step p{color:var(--ink-soft);margin-top:3px}
+.lp-close{display:grid;gap:14px;justify-items:center;padding:52px 0 18px;border-top:1px solid var(--line);margin-top:26px}
+.lp-word{font:800 clamp(64px,19vw,150px)/0.95 var(--font-head);letter-spacing:.02em;color:var(--g-100);user-select:none}
+@media (prefers-reduced-motion: reduce){
+  .lp-reveal{opacity:1;translate:0 0;transition:none}
+}
+body[data-no-fx] .lp-reveal{opacity:1;translate:0 0;transition:none}

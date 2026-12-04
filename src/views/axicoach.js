@@ -12,6 +12,7 @@ import { localDay, axDay, phaseFor } from '../logic/journey.js';
 import { MENTOR_TOPICS, AXI_TAG, RETURN_COPY, DISCLAIMERS } from '../content/strings.js';
 import { buildPlan90 } from '../logic/plan90.js';
 import axiPortrait from '../assets/img/axi-green.webp';
+import { isPremium, openPaywall } from '../logic/premium.js';
 
 export function axiCoachView({ app, navigate, threads }) {
   const { scene, body } = makeScene({ light: false, mode: 'breath', nav: true, activePath: '/axi' });
@@ -24,6 +25,22 @@ export function axiCoachView({ app, navigate, threads }) {
   const stack = el('div', 'stack');
   stack.style.justifyItems = 'center';
   body.append(stack);
+
+  if (!isPremium()) {
+    const c = el('article', 'card');
+    const im = document.createElement('img');
+    im.src = axiPortrait; im.alt = '';
+    im.style.cssText = 'width:84px;height:84px;border-radius:50%;object-fit:cover;background:var(--g-50);mix-blend-mode:multiply';
+    c.style.textAlign = 'center';
+    c.append(im, el('div', 'eyebrow', 'AXI\u2019DEN ÖRNEK BİR MESAJ'),
+      el('p', '', '\u201cBugün her şeyi düzeltmek zorunda değilsin. Tek bir fazlalığı bırak, yeter — akşam bana ne bıraktığını yazarsın.\u201d'),
+      el('p', 'small muted', 'AXI koçun tamamı (erteleme, uyku, sosyal medya, zor günler için senaryolu akışlar) Premium ile açılır. Yazdıkların her durumda cihazında kalır.'));
+    const b = btn('btn block', 'AXI koçu aç', () => openPaywall(navigate, store.ui.paywallSrc === '21g' ? '21g' : '90g'));
+    b.style.marginTop = '12px';
+    c.append(b, btn('btn quiet block', 'Şimdi değil', () => navigate('/daha')));
+    stack.append(c);
+    return null;
+  }
 
   const axi = createAxi({ size: 96 });
   const away = store.daysAway();

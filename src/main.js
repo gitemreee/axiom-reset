@@ -18,6 +18,7 @@ import { axiCoachView } from './views/axicoach.js';
 import { reduceView } from './views/reduce.js';
 import { program90View } from './views/program90.js';
 import { characterView } from './views/character.js';
+import { paywallView } from './views/paywall.js';
 
 registerRoute('/', store.ui.onboarded ? todayView : landingView);
 registerRoute('/tanitim', landingView);
@@ -37,6 +38,7 @@ registerRoute('/azalt', reduceView);
 registerRoute('/program90', program90View);
 registerRoute('/program21', protocolView);
 registerRoute('/karakter', characterView);
+registerRoute('/premium', paywallView);
 
 boot(store.ui.onboarded ? '/bugun' : '/');
 

@@ -10,6 +10,7 @@ import { buildPlan90 } from '../logic/plan90.js';
 import { localDay } from '../logic/journey.js';
 import { AXI_PROFILES } from '../logic/questions.js';
 import { createBrainScene } from '../ui/neuro.js';
+import { isPremium, openPaywall } from '../logic/premium.js';
 import dnaHero from '../assets/img/dna-hero.webp';
 import brainSchema from '../assets/img/brain-schema.webp';
 import phasePath from '../assets/img/phase-path.webp';
@@ -77,8 +78,8 @@ export function planView({ app, navigate }) {
     return null;
   }
 
-  const printB = btn('btn small-btn', 'Yazdır / PDF', () => window.print());
-  actions.append(printB);
+  const premium = isPremium();
+  if (premium) actions.append(btn('btn small-btn', 'Yazdır / PDF', () => window.print()));
 
   const section = (eyebrow, title, cls = '') => {
     const card = el('article', 'card plan-section ' + cls);
@@ -147,6 +148,45 @@ export function planView({ app, navigate }) {
     }
     c.append(axWrap);
     p(c, 'Bu sarmal sadece bir benzetme. Altı basamak alışkanlıklarını anlatır; genlerinle, beyninle bir ilgisi yok.', 'muted');
+  }
+
+  /* ---- Soft paywall (PAYWALL.md §4): önizleme = kapak + 1. hafta + kilitli başlıklar ---- */
+  if (!premium) {
+    const wk = section('ÖNİZLEME · 1. HAFTA', 'Eksiltme listesinin ilk 7 günü');
+    (plan.subtractions || []).slice(0, 7).forEach((it) => {
+      const row = el('p', 'small');
+      row.style.margin = '4px 0';
+      row.append(el('span', 'mono', String(it.day).padStart(2, '0') + ' · ' + fmtDate(it.date).replace(/ \d{4}$/, '') + ' — '), document.createTextNode(it.text));
+      wk.append(row);
+    });
+    p(wk, 'Planın tamamında ' + (plan.subtractions || []).length + ' günün hepsi tarihli hazır.', 'muted');
+
+    const lockC = section('PLANININ DEVAMINDA', 'Hepsi cevaplarından üretildi ve hazır bekliyor');
+    const titles = [
+      ['Yaşam kodun ne diyor', plan.code?.title || ''],
+      ['Yaşam kodu haritası', 'Altı alanda puanın ve yorumlar'],
+      ['Eksiltme listesi · Gün 8–' + (plan.cover?.phase1Days || 21), 'Kalan tarihli eksiltmeler'],
+      ['Çekirdek eylem + donanım', plan.core?.actionFull || ''],
+      ['Faz takvimi', 'Boşalt · Kodla · Sabitle, dönüm noktalarıyla'],
+      ['Günlük kod kartı', '6 madde; 2\u2019si yeter'],
+      ['Bir gün kaçırırsan', 'Onarım planın'],
+      ['Uygulama alanları', (plan.areas || []).map((x) => x.title).filter(Boolean).join(' · ')],
+      ['Motivasyon', 'Kendi cümlelerin sana geri okunur']
+    ];
+    for (const [t, d] of titles) {
+      const row = el('div', 'pw-lockrow');
+      row.append(el('span', 'pw-lockic', '🔒'));
+      const tx = el('div');
+      tx.append(el('strong', '', t));
+      if (d) tx.append(el('small', 'pw-blur', d));
+      row.append(tx);
+      lockC.append(row);
+    }
+    p(lockC, 'Bulanık satırlar gerçek planından geliyor; kilidi açınca aynen görünürler. Yapay kıtlık yok.', 'muted');
+    const cta = btn('btn block', 'Planımın Tamamını Aç', () => openPaywall(navigate, '90g'));
+    cta.style.marginTop = '14px';
+    lockC.append(cta, btn('btn quiet block', 'Şimdi değil', () => navigate('/program90')));
+    return null;
   }
 
   /* 2 — Yaşam kodun ne diyor */

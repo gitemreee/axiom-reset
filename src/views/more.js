@@ -9,6 +9,7 @@ import { exportEnvelope, parseImportFile } from '../state/storage.js';
 import { detectAndMigrate, describeImport } from '../state/migrate.js';
 import { localDay } from '../logic/journey.js';
 import { DISCLAIMERS } from '../content/strings.js';
+import { isPremium, openPaywall } from '../logic/premium.js';
 
 export function moreView({ app, navigate }) {
   const { scene, body } = makeScene({ light: true, nav: true, activePath: '/daha' });
@@ -21,6 +22,15 @@ export function moreView({ app, navigate }) {
 
   stack.append(el('h1', '', 'Daha fazlası'));
   stack.firstChild.style.fontSize = 'clamp(26px,6vw,34px)';
+
+  const prem = btn('choice pw-entry', '', () => openPaywall(navigate, 'ayarlar'));
+  {
+    const g = el('span', 'glyph'); g.append(icon('spark'));
+    const t = el('span', '', isPremium() ? 'AXIOM Premium — etkin' : 'AXIOM Premium\u2019a geç');
+    t.append(el('small', '', isPremium() ? 'Durumu gör, aboneliği yönet' : 'Tam plan, Gün 4\u201321, AXI koç ve PDF'));
+    prem.append(g, t);
+  }
+  stack.append(prem);
 
   const list = el('div', 'choice-list');
   const items = [

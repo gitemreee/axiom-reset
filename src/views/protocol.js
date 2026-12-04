@@ -12,6 +12,7 @@ import { DAYS21, PHASES21, INTERRUPTS21, day21, phase21 } from '../content/proto
 import { AXI_TAG } from '../content/strings.js';
 import { createBondScene } from '../ui/neuro.js';
 import { IMG, characterSrc } from '../ui/character.js';
+import { isPremium, openPaywall } from '../logic/premium.js';
 
 export function protocolView({ app, navigate, threads }) {
   const s0 = store.state;
@@ -77,7 +78,9 @@ function renderDay({ app, navigate, threads }) {
   const s = store.state;
   const startDate = s.protocol21.startedAt;
   const rawDay = axDay(startDate, localDay());
-  let viewing = Math.min(Math.max(rawDay, 1), 21);
+  const premium = isPremium();
+  const maxView = premium ? 21 : 3; // ilk 3 gün ücretsiz, tam deneyim (PAYWALL.md §4)
+  let viewing = Math.min(Math.max(rawDay, 1), 21, maxView);
   const completedAll = rawDay > 21;
 
   const stack = el('div', 'stack');
@@ -109,10 +112,31 @@ function renderDay({ app, navigate, threads }) {
     const navRow = el('div', 'row between');
     const prev = btn('btn quiet', '← Önceki', () => { viewing = Math.max(1, viewing - 1); render(); });
     prev.disabled = viewing <= 1;
-    const nxt = btn('btn quiet', 'Sonraki →', () => { viewing = Math.min(Math.min(rawDay, 21), viewing + 1); render(); });
-    nxt.disabled = viewing >= Math.min(rawDay, 21);
+    const gateNext = !premium && viewing >= 3 && rawDay > 3; // Gün 4'ü açma dokunuşu = paywall
+    const nxt = btn('btn quiet', gateNext ? 'Gün 4\u2019ü aç →' : 'Sonraki →', () => {
+      if (gateNext) { openPaywall(navigate, '21g'); return; }
+      viewing = Math.min(Math.min(rawDay, 21), viewing + 1, maxView); render();
+    });
+    nxt.disabled = !gateNext && viewing >= Math.min(rawDay, 21, maxView);
     navRow.append(prev, nxt);
     stack.append(navRow);
+
+    /* Premium kapısı: bugünün günü 4+ ama kilitli */
+    if (!premium && rawDay > 3) {
+      const gate = el('article', 'card pw-gate');
+      gate.append(el('div', 'eyebrow', 'GÜN ' + Math.min(rawDay, 21) + ' SENİ BEKLİYOR'),
+        el('p', 'small', '3 günlük ücretsiz bölümü tamamladın. Gün 4\u201321 protokolü, AXI mesajları ve ilerleme takibi Premium ile devam ediyor. İlk üç gündeki yazıların cihazında güvende; kaldığın yerden sürersin.'),
+        btn('btn block', 'Devam etmek için Premium', () => openPaywall(navigate, '21g')));
+      stack.append(gate);
+    } else if (!premium && viewing === 3 && store.state.protocol21.entries[3]?.actionDone && !store.ui.p21InfoSeen) {
+      /* Gün 3 kutlaması + premium ön-bilgi (kapatılabilir, dayatmaz) */
+      const cel = el('article', 'card pw-gate');
+      const x = btn('pw-gate-x', '✕', () => { store.setUi({ p21InfoSeen: true }); cel.remove(); }, { 'aria-label': 'Kapat' });
+      cel.append(x, el('div', 'eyebrow', '3 GÜNDÜR BURADASIN'),
+        el('p', 'small', 'Üç gündür her gün geldin — çoğu başlangıçtan uzun sürdü. Yarın Gün 4: oradan itibaren protokol Premium ile devam ediyor.'),
+        btn('btn sage small-btn', 'Premium\u2019u gör', () => openPaywall(navigate, '21g')));
+      stack.append(cel);
+    }
 
     /* Anti-vizyon ↔ vizyon günlerinde bağ sahnesi */
     if ([4, 5, 7, 8, 14].includes(viewing)) {

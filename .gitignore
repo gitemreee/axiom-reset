@@ -12,3 +12,7 @@ Thumbs.db
 
 # yerel derleme ciktisi
 axiom-debug.apk
+
+# yerel derleme ciktilari
+axiom-release.aab
+axiom-release.apk

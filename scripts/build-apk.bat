@@ -19,12 +19,23 @@ REM local.properties: .properties dosyasinda ters bolu kacis karakteridir; duz b
 set "SDKFS=%ANDROID_HOME:\=/%"
 echo sdk.dir=%SDKFS%> "%DEST%\android\local.properties"
 
-echo [2/3] Gradle assembleDebug
 cd /d "%DEST%\android"
-call gradlew.bat assembleDebug
-if errorlevel 1 exit /b %ERRORLEVEL%
+if /i "%~1"=="release" goto release
 
+echo [2/3] Gradle assembleDebug
+call "%DEST%\android\gradlew.bat" assembleDebug
+if errorlevel 1 exit /b %ERRORLEVEL%
 echo [3/3] APK proje icine kopyalaniyor
 copy /y "%DEST%\android\app\build\outputs\apk\debug\app-debug.apk" "%ROOT%\axiom-debug.apk" >nul
 echo Hazir: %ROOT%\axiom-debug.apk
+goto :eof
+
+:release
+echo [2/3] Gradle bundleRelease + assembleRelease (imza: android\key.properties)
+call "%DEST%\android\gradlew.bat" bundleRelease assembleRelease
+if errorlevel 1 exit /b %ERRORLEVEL%
+echo [3/3] Ciktilar proje icine kopyalaniyor
+copy /y "%DEST%\android\app\build\outputs\bundle\release\app-release.aab" "%ROOT%\axiom-release.aab" >nul
+copy /y "%DEST%\android\app\build\outputs\apk\release\app-release.apk" "%ROOT%\axiom-release.apk" >nul
+echo Hazir: axiom-release.aab (Play icin) + axiom-release.apk (cihaz testi)
 endlocal

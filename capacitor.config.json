@@ -1,0 +1,14 @@
+{
+  "appId": "com.axiomreset.app",
+  "appName": "AXIOM",
+  "webDir": "dist",
+  "android": {
+    "backgroundColor": "#ffffff"
+  },
+  "plugins": {
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_axiom",
+      "iconColor": "#1F7A5C"
+    }
+  }
+}

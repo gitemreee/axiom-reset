@@ -9,3 +9,6 @@ dist/
 Thumbs.db
 *.local
 .claude/settings.local.json
+
+# yerel derleme ciktisi
+axiom-debug.apk

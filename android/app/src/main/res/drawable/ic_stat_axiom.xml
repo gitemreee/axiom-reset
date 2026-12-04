@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Durum çubuğu bildirimi: tek renk (beyaz) pusula işareti, logo.js geometrisi -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="48" android:viewportHeight="48">
+    <path android:pathData="M24,5 a19,19 0 1,1 -0.01,0 Z"
+        android:strokeColor="#FFFFFFFF" android:strokeWidth="3.2" android:fillColor="#00000000"/>
+    <path android:pathData="M24,3.6 L24,8.8 M24,39.2 L24,44.4 M3.6,24 L8.8,24 M39.2,24 L44.4,24"
+        android:strokeColor="#FFFFFFFF" android:strokeWidth="3.2" android:strokeLineCap="round"/>
+    <path android:pathData="M33.2,14.8 L26.1,26.1 L21.9,21.9 Z M14.8,33.2 L21.9,21.9 L26.1,26.1 Z"
+        android:fillColor="#FFFFFFFF"/>
+</vector>

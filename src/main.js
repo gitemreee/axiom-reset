@@ -19,6 +19,7 @@ import { reduceView } from './views/reduce.js';
 import { program90View } from './views/program90.js';
 import { characterView } from './views/character.js';
 import { paywallView } from './views/paywall.js';
+import { isNative, initNative } from './app/native.js';
 
 registerRoute('/', store.ui.onboarded ? todayView : landingView);
 registerRoute('/tanitim', landingView);
@@ -41,6 +42,9 @@ registerRoute('/karakter', characterView);
 registerRoute('/premium', paywallView);
 
 boot(store.ui.onboarded ? '/bugun' : '/');
+
+// Android: bildirim kanali + kayitli gunluk hatirlatmayi tazele
+if (isNative) initNative(store.state.prefs?.reminderTime || '');
 
 // PWA: service worker yalnızca üretim derlemesinde (Android/kurulabilir uygulama temeli)
 if (import.meta.env.PROD && 'serviceWorker' in navigator && location.protocol.startsWith('http')) {

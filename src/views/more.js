@@ -10,6 +10,7 @@ import { detectAndMigrate, describeImport } from '../state/migrate.js';
 import { localDay } from '../logic/journey.js';
 import { DISCLAIMERS } from '../content/strings.js';
 import { isPremium, openPaywall } from '../logic/premium.js';
+import { isNative, syncDailyReminder } from '../app/native.js';
 
 export function moreView({ app, navigate }) {
   const { scene, body } = makeScene({ light: true, nav: true, activePath: '/daha' });
@@ -68,7 +69,27 @@ export function moreView({ app, navigate }) {
     else delete document.body.dataset.noFx;
   });
   fxRow.append(fx);
-  set.append(fxRow, el('p', 'small muted', DISCLAIMERS.general));
+
+  /* Gunluk hatirlatma — Android'de yerel bildirim; web'de bilgilendirir */
+  const remRow = el('label', 'row between');
+  remRow.style.marginTop = '12px';
+  const remLab = el('span', 'small');
+  remLab.append('Günlük hatırlatma', el('small', 'muted', isNative ? ' · bildirim + ses' : ' · Android uygulamasında bildirim'));
+  const rem = el('input');
+  rem.type = 'time';
+  rem.value = store.state.prefs?.reminderTime || '';
+  rem.style.cssText = 'padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:#fff';
+  rem.addEventListener('change', async () => {
+    const v = rem.value || '';
+    store.update((s) => { s.prefs.reminderTime = v; }, 'prefs');
+    const r = await syncDailyReminder(v);
+    if (r.ok) toast(v ? 'Hatırlatma kuruldu: her gün ' + v : 'Hatırlatma kapatıldı.');
+    else if (r.reason === 'web') toast(v ? 'Saat kaydedildi. Bildirim, Android uygulamasında bu saatte gelir.' : 'Hatırlatma kapatıldı.');
+    else if (r.reason === 'izin') toast('Bildirim izni verilmedi; ayarlardan açabilirsin.');
+    else toast('Hatırlatma kurulamadı.');
+  });
+  remRow.append(rem);
+  set.append(fxRow, remRow, el('p', 'small muted', DISCLAIMERS.general));
   set.lastChild.style.marginTop = '12px';
   stack.append(set);
 

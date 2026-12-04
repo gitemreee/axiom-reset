@@ -770,6 +770,11 @@ body[data-no-fx] .axi,body[data-no-fx] .axi *,body[data-no-fx] .axi-wrap::after,
 .lp-still .lp-mani-stage{position:relative;height:auto;padding:80px 0}
 .lp-still .lp-track{position:relative;top:auto;transform:none!important;flex-wrap:wrap;white-space:normal;padding:0 var(--pad);row-gap:.5em}
 .lp-still .lp-w,.lp-still .lp-mc,.lp-still .lp-pop,.lp-still .lp-hch{transition:none!important}
+/* still: baslik dogal akista (olcum/transform yok), gecisler kapali */
+.lp-still .lp-hrow{position:static;display:flex;justify-content:center;flex-wrap:wrap;transform:none}
+.lp-still .lp-hi{position:static;transform:none!important;transition:none!important}
+.lp-still .lp-hic{display:none}
+.lp-still .lp-hsub,.lp-still .lp-hcta,.lp-still .lp-hvid *,.lp-still .lp-axihi .lp-axihi-fig,.lp-still .lp-axihi .lp-axibub{transition:none!important}
 .lp-close{display:grid;gap:14px;justify-items:center;padding:52px 0 18px;border-top:1px solid var(--line);margin-top:26px}
 .lp-word{font:800 clamp(64px,19vw,150px)/0.95 var(--font-head);letter-spacing:.02em;color:var(--g-100);user-select:none}
 @media (prefers-reduced-motion: reduce){

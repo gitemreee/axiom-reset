@@ -49,7 +49,7 @@ launcher (legacy + round + adaptive foreground, zemin `#1F7A5C`), splash (beyaz 
 
 ## Sürüm (release) için sıradaki adımlar
 
-1. ~~İmza anahtarı~~ TAMAM: `axiom-release-keys/axiom-upload.keystore` (parola OKU-BENI.txt içinde; klasörü yedekle). Release: `scriptsuild-apk.bat release` → `axiom-release.aab/.apk`.
+1. ~~İmza anahtarı~~ TAMAM: `axiom-release-keys/axiom-upload.keystore` (parola OKU-BENI.txt içinde; klasörü yedekle). Release: `scripts\build-apk.bat release` → `axiom-release.aab/.apk`.
 2. Play Billing / RevenueCat entegrasyonu → `src/logic/premium.js` stub'ının yerine gerçek
    entitlement; paywall'daki "Önizleme kilidi" kartı kaldırılır (docs/PAYWALL.md §8 ürün kimlikleri).
 3. Trial bitmeden 2 gün önce yerel bildirim (PAYWALL.md §3) — satın alma tarihi Play'den gelince.

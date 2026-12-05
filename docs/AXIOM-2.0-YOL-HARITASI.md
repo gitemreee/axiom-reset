@@ -19,30 +19,43 @@
   Boşalt→Alan aç · Kodla→Yeni rutin · Sabitle→Sürdür · Donanım Dozu→Enerji ve öz bakım ·
   Kazı→Kendini keşfet. Metin standardı (strings.js) yeniden yazıldı.
 
-## Faz 2 — Bilgi mimarisi + Bugün panosu
+## Faz 2 — Bilgi mimarisi + Bugün panosu ✅ (203b468)
 - Alt navigasyon: **Bugün · Program · İlerleme · AXI · Profil** (21/90 → tek "Program").
 - Bugün: karşılama, büyük ilerleme halkası (sweep), dönüşüm yolculuğu çizgisi,
   Momentum/Odak skorları, günün ana görevi, AXI içgörü kartı, mini istatistik.
 - Giriş animasyonları (fade+rise, gecikmeli kartlar), reduced-motion ile.
 
-## Faz 3 — İlerleme ekranı (yeni)
+## Faz 3 — İlerleme ekranı ✅ (/ilerleme)
 - 7 gün momentum çizgisi, 30 gün istikrar, tamamlanma yüzdesi, 6 boyut grafiği,
   DNA tarzı ilerleme merdiveni (tamamlanan gün = parlayan segment), önce→şimdi→hedef.
 - Metrikler "uygulama içi gösterge" olarak etiketlenir (bilimsel ölçüm DEĞİL).
 
-## Faz 4 — AXI koç ekranı (Cloudflare tarzı)
+## Faz 4 — AXI koç ekranı ✅ (rehber mod, logic/axiGuide.js)
 - Bağlam özeti, sohbet akışı, hızlı aksiyon çipleri (Bugünü planla · Motivasyonumu
   toparla · Programı bana göre güncelle · Bu haftayı analiz et), İçgörü / Haftalık örüntü /
   Önerilen reset kartları, premium "düşünüyor" durumu. Gerçek AI gelene kadar rehber mod.
 
-## Faz 5 — Görsel metaforlar + motion sistemi
+## Faz 5 — Görsel metaforlar + motion sistemi ✅ (ui/visuals.js, ui/charts.js, v2.css)
 - Soyut DNA heliksi (nefes alan, ışık akışı), nöral düğüm nabzı, yolculuk çizgisi glow.
 - Motion token'ları (süre/eğri), çizim animasyonlu grafikler; ayarlardan yoğunluk azaltma.
 
-## Faz 6 — Onboarding kısaltma + paywall yenileme + koyu tema
+## Faz 6 — Onboarding kısaltma + paywall yenileme + koyu tema ✅
 - Onboarding: 4 duygusal adım (durum → hedef → yol → AI ile başla), görsel ağırlıklı.
 - Paywall: "AXIOM+" mesajı, nöral/DNA hero, sakin fiyat kartları.
 - Koyu tema (brif §4.1 koyu palet) — semantik token'lar üzerinden.
+
+## Dosya haritası (2.0)
+- `src/logic/metrics.js` — momentum, istikrar, boyutlar, DNA merdiveni, haftalık içgörü (saf, testli)
+- `src/logic/axiGuide.js` — AXI rehber modu: niyet eşleme + yanıt; kriz her zaman önce (saf, testli)
+- `src/ui/charts.js` — halka, çizgi, çubuk, radar, DNA merdiveni, yolculuk çizgisi (saf SVG)
+- `src/ui/visuals.js` — canvas DNA heliksi, nöral ağ (ekran dışında durur, reduced-motion'da tek kare)
+- `src/app/theme.js` — Açık / Koyu / Sistem; koyu tema token'ları `v2.css` sonunda
+- Görünümler: `today.js` (pano), `program.js`, `progress.js`, `axicoach.js`, `onboarding.js`, `paywall.js`
+
+## Açık kalanlar
+- Gerçek AI (sunucu tarafı `/api/axi`) — şimdilik rehber mod.
+- Play Billing bağlantısı — AXIOM+ satın alma henüz bağlı değil (önizleme kilidi yalnız önizleme derlemesinde).
+- Koyu temada eski alt sayfaların (oyun, alan, nefes) tek tek gözden geçirilmesi.
 
 ## Bilinçli sapmalar
 - **Neural violet (#8E9BFF)** kullanılmadı: önceki marka kararı "mor yok". İstenirse tek

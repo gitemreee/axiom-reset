@@ -22,6 +22,7 @@ import { characterView } from './views/character.js';
 import { paywallView } from './views/paywall.js';
 import { privacyView, termsView } from './views/legal.js';
 import { programView } from './views/program.js';
+import { progressView } from './views/progress.js';
 import { isNative, initNative } from './app/native.js';
 
 registerRoute('/', store.ui.onboarded ? todayView : landingView);
@@ -46,6 +47,7 @@ registerRoute('/premium', paywallView);
 registerRoute('/gizlilik', privacyView);
 registerRoute('/kosullar', termsView);
 registerRoute('/program', programView);
+registerRoute('/ilerleme', progressView);
 
 boot(store.ui.onboarded ? '/bugun' : '/');
 

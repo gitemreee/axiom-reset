@@ -188,12 +188,50 @@
 .ax-report li{position:relative;padding-left:18px;font-size:14.5px;line-height:1.55}
 .ax-report li::before{content:'';position:absolute;left:2px;top:.6em;width:7px;height:7px;border-radius:50%;background:var(--ax-g2)}
 
+/* ---------- AXI ---------- */
+.ax-axi-head{display:flex;align-items:center;gap:16px}
+.ax-axi-head .ax-neural{width:96px;flex-shrink:0;filter:drop-shadow(0 6px 16px var(--ax-glow))}
+.ax-axi-head .ax-hero{display:inline-block;margin-right:10px;vertical-align:middle}
+.ax-ctx{margin-top:6px}
+.ax-ins-row{display:grid;grid-auto-flow:column;grid-auto-columns:78%;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;
+  margin:0 -16px;padding:2px 16px 6px;scrollbar-width:none}
+.ax-ins-row::-webkit-scrollbar{display:none}
+@media (min-width:640px){.ax-ins-row{grid-auto-flow:row;grid-template-columns:repeat(3,1fr);grid-auto-columns:auto;margin:0;padding:0}}
+.ax-ins-card{scroll-snap-align:start;background:var(--ax-card);border:1px solid var(--ax-hair);border-radius:20px;padding:16px;display:grid;gap:6px;align-content:start}
+.ax-ins-card .ax-body{font-size:14px;line-height:1.5}
+.ax-ins-card.lead{background:radial-gradient(120% 100% at 100% 0%,#2f7a59,#1D4E3B 70%);border-color:transparent;color:#F4F7F2}
+.ax-ins-card.lead .ax-kicker{color:#A7C8B1} .ax-ins-card.lead .ax-body{color:#C9D8CF}
+.ax-thread{display:grid;gap:10px}
+.ax-msg{max-width:88%;padding:12px 14px;border-radius:18px;font-size:15px;line-height:1.55;animation:ax-rise var(--ax-dur-2) var(--ax-ease-out) both}
+.ax-msg p+p,.ax-msg p+ul{margin-top:8px}
+.ax-msg.bot{justify-self:start;background:var(--ax-card);border:1px solid var(--ax-hair);border-bottom-left-radius:6px}
+.ax-msg.me{justify-self:end;background:var(--g-800);color:#F4F7F2;border-bottom-right-radius:6px}
+.ax-msg.crisis{border-color:var(--o-500);background:var(--o-100)}
+.ax-msg .ax-report{margin:8px 0 0}
+.ax-msg-acts{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:6px}
+.ax-msg.typing{display:flex;align-items:center;gap:10px;padding:10px 14px}
+.ax-dots{display:inline-flex;gap:4px}
+.ax-dots i{width:6px;height:6px;border-radius:50%;background:var(--ax-g2);animation:ax-dot 1.1s ease-in-out infinite}
+.ax-dots i:nth-child(2){animation-delay:.15s} .ax-dots i:nth-child(3){animation-delay:.3s}
+@keyframes ax-dot{0%,80%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(-3px)}}
+.ax-qchips{display:flex;flex-wrap:wrap;gap:8px}
+.ax-qchips.sub{margin-top:10px}
+.ax-qchip{min-height:40px;padding:8px 14px;border-radius:999px;border:1.5px solid var(--g-300);background:var(--ax-card);
+  font:600 13.5px var(--font-body);color:var(--g-800);transition:background var(--ax-dur-1),border-color var(--ax-dur-1)}
+.ax-qchip:hover{background:var(--g-50);border-color:var(--g-700)}
+.ax-qchip:disabled{opacity:.5}
+.ax-composer{display:flex;gap:8px;align-items:center;padding:6px 6px 6px 16px;border-radius:999px;background:var(--ax-card);
+  border:1.5px solid var(--ax-hair);box-shadow:0 6px 20px rgba(16,24,20,.06)}
+.ax-composer:focus-within{border-color:var(--g-700)}
+.ax-composer input{flex:1;min-width:0;border:0;background:none;font:400 15.5px var(--font-body);color:var(--ink);outline:none;min-height:40px}
+.ax-send{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--g-800);color:#fff;flex-shrink:0}
+
 /* ---------- hareketsiz mod ---------- */
 @media (prefers-reduced-motion: reduce){
   .ax-rise,.ax-fade,.ax-ring-arc,.ax-stroke,.ax-area,.ax-bar,.ax-radar-now,.ax-rung,.ax-jr-lit,.ax-node.today,
-  .ax-jr-node.final .ax-jr-halo,.ax-jr-you-halo,.ax-nn,.ax-track-fill{animation:none!important}
+  .ax-jr-node.final .ax-jr-halo,.ax-jr-you-halo,.ax-nn,.ax-track-fill,.ax-msg,.ax-dots i{animation:none!important}
 }
 body[data-no-fx] .ax-rise,body[data-no-fx] .ax-fade,body[data-no-fx] .ax-ring-arc,body[data-no-fx] .ax-stroke,
 body[data-no-fx] .ax-area,body[data-no-fx] .ax-bar,body[data-no-fx] .ax-radar-now,body[data-no-fx] .ax-rung,
 body[data-no-fx] .ax-jr-lit,body[data-no-fx] .ax-node.today,body[data-no-fx] .ax-jr-node.final .ax-jr-halo,
-body[data-no-fx] .ax-jr-you-halo,body[data-no-fx] .ax-nn,body[data-no-fx] .ax-track-fill{animation:none!important}
+body[data-no-fx] .ax-jr-you-halo,body[data-no-fx] .ax-nn,body[data-no-fx] .ax-track-fill,body[data-no-fx] .ax-msg,body[data-no-fx] .ax-dots i{animation:none!important}

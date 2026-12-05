@@ -121,20 +121,20 @@ function renderDay({ app, navigate, threads }) {
     navRow.append(prev, nxt);
     stack.append(navRow);
 
-    /* Premium kapısı: bugünün günü 4+ ama kilitli */
+    /* AXIOM+ kapısı: bugünün günü 4+ ama kilitli */
     if (!premium && rawDay > 3) {
       const gate = el('article', 'card pw-gate');
       gate.append(el('div', 'eyebrow', 'GÜN ' + Math.min(rawDay, 21) + ' SENİ BEKLİYOR'),
-        el('p', 'small', '3 günlük ücretsiz bölümü tamamladın. Gün 4\u201321 protokolü, AXI mesajları ve ilerleme takibi Premium ile devam ediyor. İlk üç gündeki yazıların cihazında güvende; kaldığın yerden sürersin.'),
-        btn('btn block', 'Devam etmek için Premium', () => openPaywall(navigate, '21g')));
+        el('p', 'small', '3 günlük ücretsiz bölümü tamamladın. Gün 4\u201321 protokolü, AXI mesajları ve ilerleme takibi AXIOM+ ile devam ediyor. İlk üç gündeki yazıların cihazında güvende; kaldığın yerden sürersin.'),
+        btn('btn block', 'Devam etmek için AXIOM+', () => openPaywall(navigate, '21g')));
       stack.append(gate);
     } else if (!premium && viewing === 3 && store.state.protocol21.entries[3]?.actionDone && !store.ui.p21InfoSeen) {
       /* Gün 3 kutlaması + premium ön-bilgi (kapatılabilir, dayatmaz) */
       const cel = el('article', 'card pw-gate');
       const x = btn('pw-gate-x', '✕', () => { store.setUi({ p21InfoSeen: true }); cel.remove(); }, { 'aria-label': 'Kapat' });
       cel.append(x, el('div', 'eyebrow', '3 GÜNDÜR BURADASIN'),
-        el('p', 'small', 'Üç gündür her gün geldin — çoğu başlangıçtan uzun sürdü. Yarın Gün 4: oradan itibaren protokol Premium ile devam ediyor.'),
-        btn('btn sage small-btn', 'Premium\u2019u gör', () => openPaywall(navigate, '21g')));
+        el('p', 'small', 'Üç gündür her gün geldin — çoğu başlangıçtan uzun sürdü. Yarın Gün 4: oradan itibaren protokol AXIOM+ ile devam ediyor.'),
+        btn('btn sage small-btn', 'AXIOM+\u2019yı gör', () => openPaywall(navigate, '21g')));
       stack.append(cel);
     }
 

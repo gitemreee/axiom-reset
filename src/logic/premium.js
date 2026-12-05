@@ -81,7 +81,7 @@ export function clearPremium() {
  * Web önizlemesinde yalnız yereldeki kaydı doğrular.
  */
 export function restorePurchases() {
-  if (isPremium()) return { ok: true, msg: 'Premium bu cihazda zaten etkin.' };
+  if (isPremium()) return { ok: true, msg: 'AXIOM+ bu cihazda zaten etkin.' };
   return {
     ok: false,
     msg: 'Geri yüklenecek satın alım bulunamadı. Google Play bağlantısı Android sürümüyle gelecek.'

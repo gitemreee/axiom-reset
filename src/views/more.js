@@ -27,7 +27,7 @@ export function moreView({ app, navigate }) {
   const prem = btn('choice pw-entry', '', () => openPaywall(navigate, 'ayarlar'));
   {
     const g = el('span', 'glyph'); g.append(icon('spark'));
-    const t = el('span', '', isPremium() ? 'AXIOM Premium — etkin' : 'AXIOM Premium\u2019a geç');
+    const t = el('span', '', isPremium() ? 'AXIOM+ — etkin' : 'AXIOM+\u2019ya geç');
     t.append(el('small', '', isPremium() ? 'Durumu gör, aboneliği yönet' : 'Tam plan, Gün 4\u201321, AXI koç ve PDF'));
     prem.append(g, t);
   }

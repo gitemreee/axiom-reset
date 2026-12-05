@@ -50,8 +50,8 @@ const TERMS = [
   ['Sağlık ve güvenlik', [
     'Kendini uzun süredir iyi hissetmiyorsan bir uzmana danış; Türkiye’de 182 üzerinden randevu alabilirsin. Acil bir durumda 112’yi ara.'
   ]],
-  ['AXIOM Premium', [
-    'Premium; 90 günlük planın tamamını, 21 günlük protokolün 4–21. günlerini, AXI rehberinin tamamını ve PDF plan belgesini açar. Tek satın alma iki programı birlikte kapsar.',
+  ['AXIOM+', [
+    'AXIOM+; 90 günlük planın tamamını, 21 günlük protokolün 4–21. günlerini, AXI konuşmalarını (rehber mod), ayrıntılı ilerleme raporlarını ve PDF plan belgesini açar. Tek satın alma iki programı birlikte kapsar.',
     'Abonelikler (aylık, yıllık) Google Play üzerinden faturalanır ve dönem sonunda otomatik yenilenir. İptal ve yönetim Google Play hesabından yapılır; iptal, mevcut dönemin sonunda geçerli olur.',
     'Yıllık plandaki ücretsiz deneme süresi bittiğinde, iptal edilmediyse yıllık ücret tahsil edilir.',
     'Ömür boyu erişim, satın alma anındaki iki programı ve bunların bakım güncellemelerini kapsar.',
@@ -105,5 +105,5 @@ export function privacyView(ctx) {
 
 export function termsView(ctx) {
   return legalPage(ctx, 'Kullanım Koşulları',
-    'AXIOM’u kullanırken geçerli olan kurallar ve Premium aboneliğin koşulları.', TERMS);
+    'AXIOM’u kullanırken geçerli olan kurallar ve AXIOM+ aboneliğin koşulları.', TERMS);
 }

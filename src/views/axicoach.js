@@ -11,6 +11,7 @@ import { store } from '../app/store.js';
 import { localDay, axDay, phaseFor } from '../logic/journey.js';
 import { MENTOR_TOPICS, AXI_TAG, RETURN_COPY, DISCLAIMERS } from '../content/strings.js';
 import { buildPlan90 } from '../logic/plan90.js';
+import { relabelDeep, phaseName } from '../content/terms.js';
 import axiPortrait from '../assets/img/axi-green.webp';
 import { isPremium, openPaywall } from '../logic/premium.js';
 
@@ -49,11 +50,11 @@ export function axiCoachView({ app, navigate, threads }) {
   let plan = null;
   try {
     if (a.assessment) {
-      plan = buildPlan90({
+      plan = relabelDeep(buildPlan90({
         name: a.name || '', answers: a.answers, assessment: a.assessment,
         profil: a.profil || {}, degisim: a.degisim || [], motivasyon: a.motivasyon || {},
         startDate: a.start || localDay()
-      });
+      }));
     }
   } catch { plan = null; }
 
@@ -65,12 +66,12 @@ export function axiCoachView({ app, navigate, threads }) {
     opening = `${name}${RETURN_COPY.fewDays(away)} ${plan?.core?.actionMini ? 'Bugünün 2 dakikalık hali: ' + plan.core.actionMini : ''}`;
   } else if (todayLog.core && todayLog.evening) {
     axi.set('celebrate', { revertMs: 1000 });
-    opening = `${name}bugünün tamam. Yaptın; bu sayılır. Yarın aynı andan devam.`;
+    opening = `${name}bugünkü hedeflerini tamamladın. İlerlemen kaydedildi. Yarın aynı saatte devam ederiz.`;
   } else if (plan) {
     axi.set('greet', { revertMs: 900 });
     const day = a.start ? axDay(a.start, localDay()) : 0;
     const ph = a.start ? phaseFor(Math.min(day, 91), a.assessment?.L || 21) : 'sifir';
-    const phName = { sifir: 'Sıfır noktasındasın', bosalt: `Boşalt fazındasın (Gün ${day})`, kodla: `Kodla fazındasın (Gün ${day})`, sabitle: `Sabitle fazındasın (Gün ${day})`, tamam: '90 gün tamamlandı' }[ph];
+    const phName = ph === 'sifir' ? 'Yolculuğun henüz başlamadı' : ph === 'tamam' ? '90 gün tamamlandı' : `${phaseName(ph)} evresindesin (Gün ${day})`;
     opening = `${name}${phName}. ${plan.core?.actionMini ? 'Kötü bir gündeyse 2 dakikalık hali yeter: ' + plan.core.actionMini : 'Bugün küçük olan yeter.'}`;
   } else {
     axi.set('greet', { revertMs: 900 });

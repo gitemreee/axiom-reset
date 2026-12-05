@@ -7,13 +7,14 @@ import { el, btn, icon } from '../ui/dom.js';
 import { makeScene, buildTopbar } from '../app/app.js';
 import { store } from '../app/store.js';
 import { IMG, avatarEl, characterSrc } from '../ui/character.js';
-import { localDay, axDay, axDate, phaseFor, dayStatus, countPracticeDays } from '../logic/journey.js';
+import { localDay, axDate, dayState, countPracticeDays, journeyPosition } from '../logic/journey.js';
+import { PHASE, phaseName } from '../content/terms.js';
 import { AXI_PROFILES } from '../logic/questions.js';
 
 const PHASES = [
-  ['bosalt', 'Boşalt', 'Yer aç: her gün tek bir fazlalığı çıkar.'],
-  ['kodla', 'Kodla', 'Tek yeni alışkanlık, her gün aynı anda.'],
-  ['sabitle', 'Sabitle', 'Zor haftalarda da sürdür; 90. gün yeniden ölç.']
+  ['bosalt', PHASE.bosalt.name, PHASE.bosalt.desc],
+  ['kodla', PHASE.kodla.name, PHASE.kodla.desc],
+  ['sabitle', PHASE.sabitle.name, PHASE.sabitle.desc]
 ];
 
 export function program90View({ app, navigate }) {
@@ -60,21 +61,31 @@ export function program90View({ app, navigate }) {
 
   /* Aktif program */
   const L = a.assessment.L || 21;
-  const day = a.start ? Math.min(axDay(a.start, localDay()), 90) : 1;
-  const ph = phaseFor(day, L);
+  const pos = journeyPosition(a.start, L);
+  const day = a.start ? Math.max(pos.day, 1) : 1;
+  const ph = a.start ? pos.phase : 'sifir';
   const total = countPracticeDays(a.logs, a.start);
   const prof = AXI_PROFILES[a.assessment.derived.profile];
 
   const prog = el('article', 'card prog-status');
   const left = el('div');
-  left.append(el('div', 'eyebrow', 'İLERLEMEN'), el('h2', '', `Gün ${day} / 90`),
-    el('p', 'small muted', `${({ bosalt: 'Boşalt', kodla: 'Kodla', sabitle: 'Sabitle', tamam: 'Tamamlandı', sifir: 'Sıfır noktası' })[ph]} fazı · Toplam pratik ${total} gün`));
+  left.append(el('div', 'eyebrow', 'İLERLEMEN'), el('h2', '', pos.finished ? '90 gün tamamlandı' : `Gün ${day} / 90`),
+    el('p', 'small muted', pos.finished
+      ? `Toplam pratik ${total} gün · Yeniden ölçme zamanı`
+      : `${phaseName(ph)} evresi · Toplam pratik ${total} gün`));
   const barEl = el('div', 'prog-bar big');
   const fill = el('i'); fill.style.width = Math.max(3, Math.round(day / 90 * 100)) + '%';
   barEl.append(fill);
   left.append(barEl);
   prog.append(avatarEl(56), left);
   stack.append(prog);
+  if (pos.finished) {
+    const fin = el('article', 'card');
+    fin.append(el('div', 'eyebrow', 'YOLCULUK TAMAMLANDI'),
+      el('p', '', 'Doksan günü bitirdin. Aynı 31 soruyu yeniden yanıtlayıp başladığın noktayla karşılaştırabilirsin.'),
+      btn('btn block', 'Yeniden ölç', () => navigate('/kesif')));
+    stack.append(fin);
+  }
 
   /* Gün şeridi */
   const strip = el('div', 'day-strip');
@@ -85,7 +96,7 @@ export function program90View({ app, navigate }) {
   for (let i = 1; i <= 90; i++) {
     const date = axDate(a.start || localDay(), i - 1);
     const log = a.logs[date];
-    const st = log ? dayStatus(log) : 'none';
+    const st = dayState(log);
     const chip = el('div', 'day-chip' + (st === 'done' ? ' done' : st === 'partial' ? ' partial' : '') +
       (i === day ? ' current' : i > day ? ' future' : ''));
     chip.append(el('span', '', 'Gün'), el('b', '', String(i)), el('span', 'dot', '✓'));

@@ -19,6 +19,7 @@ import { reduceView } from './views/reduce.js';
 import { program90View } from './views/program90.js';
 import { characterView } from './views/character.js';
 import { paywallView } from './views/paywall.js';
+import { privacyView, termsView } from './views/legal.js';
 import { isNative, initNative } from './app/native.js';
 
 registerRoute('/', store.ui.onboarded ? todayView : landingView);
@@ -40,6 +41,8 @@ registerRoute('/program90', program90View);
 registerRoute('/program21', protocolView);
 registerRoute('/karakter', characterView);
 registerRoute('/premium', paywallView);
+registerRoute('/gizlilik', privacyView);
+registerRoute('/kosullar', termsView);
 
 boot(store.ui.onboarded ? '/bugun' : '/');
 

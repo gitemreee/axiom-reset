@@ -7,6 +7,7 @@ import { el, btn, toast } from '../ui/dom.js';
 import { makeScene, buildTopbar } from '../app/app.js';
 import { store } from '../app/store.js';
 import { buildPlan90 } from '../logic/plan90.js';
+import { relabelDeep, PHASE_TRIO, CARE_NAME, phaseName } from '../content/terms.js';
 import { localDay } from '../logic/journey.js';
 import { AXI_PROFILES } from '../logic/questions.js';
 import { createBrainScene } from '../ui/neuro.js';
@@ -64,7 +65,7 @@ export function planView({ app, navigate }) {
 
   let plan;
   try {
-    plan = buildPlan90({
+    plan = relabelDeep(buildPlan90({
       name: a.name || '',
       answers: a.answers,
       assessment: a.assessment,
@@ -72,7 +73,7 @@ export function planView({ app, navigate }) {
       degisim: a.degisim || [],
       motivasyon: a.motivasyon || {},
       startDate: a.start || localDay()
-    });
+    }));
   } catch (e) {
     stack.append(el('article', 'card', 'Plan oluşturulamadı: ' + (e?.message || 'bilinmeyen hata')));
     return null;
@@ -116,7 +117,7 @@ export function planView({ app, navigate }) {
     grid.style.cssText = 'gap:10px;margin-top:16px';
     const chips = [
       ['SENİN YAŞAM KODUN', plan.cover?.lifeCode?.name || ''],
-      ['FAZ 1 · BOŞALT', (plan.cover?.phase1Days || 21) + ' gün'],
+      ['EVRE 1 · ALAN AÇ', (plan.cover?.phase1Days || 21) + ' gün'],
       ['YÖN ALANI', plan.cover?.areaLabel || plan.cover?.area || ''],
       ['SIFIR NOKTASI', fmtDate(plan.cover?.startDate)],
       ['GÜN 90', fmtDate(plan.cover?.day90Date)]
@@ -167,7 +168,7 @@ export function planView({ app, navigate }) {
       ['Yaşam kodu haritası', 'Altı alanda puanın ve yorumlar'],
       ['Eksiltme listesi · Gün 8–' + (plan.cover?.phase1Days || 21), 'Kalan tarihli eksiltmeler'],
       ['Çekirdek eylem + donanım', plan.core?.actionFull || ''],
-      ['Faz takvimi', 'Boşalt · Kodla · Sabitle, dönüm noktalarıyla'],
+      ['Evre takvimi', PHASE_TRIO + ', dönüm noktalarıyla'],
       ['Günlük kod kartı', '6 madde; 2\u2019si yeter'],
       ['Bir gün kaçırırsan', 'Onarım planın'],
       ['Uygulama alanları', (plan.areas || []).map((x) => x.title).filter(Boolean).join(' · ')],
@@ -258,7 +259,7 @@ export function planView({ app, navigate }) {
     if (plan.core?.actionMini) p(c, '2 dakikalık hali: ' + plan.core.actionMini);
     p(c, `Faz 1'de kısa hali yeter; Faz 2'den itibaren tam süre (${plan.core?.coreMinutes || 5} dk, Gün ${(plan.cover?.phase1Days || 21) + 1}). Ritim hedefin ${plan.core?.ritimHedefi || '5/7'} — haftanın 7 günü beklenmiyor.`);
     if (plan.core?.donanim?.options?.length) {
-      p(c, 'Donanım dozu — birini seç: ' + plan.core.donanim.options.join(' · '));
+      p(c, CARE_NAME + ' — birini seç: ' + plan.core.donanim.options.join(' · '));
       p(c, plan.core.donanim.guideline || 'Kılavuz: 7 saat uyku ve haftada 150 dk hareket (Watson 2015; Bull 2020). Spor programı ya da diyet yok; amaç temel bakım.', 'muted');
     }
     apply(c, plan.core?.apply);
@@ -266,7 +267,7 @@ export function planView({ app, navigate }) {
 
   /* 7 — Faz takvimi */
   {
-    const c = section('FAZ TAKVİMİ', 'Boşalt · Kodla · Sabitle');
+    const c = section('EVRE TAKVİMİ', PHASE_TRIO);
     c.append(heroImg(phasePath, 'Üç perdelik yol: karmaşa, tek hat ve ritim, sakin yörünge — sembolik'));
     const ms = el('div', 'row wrap');
     ms.style.cssText = 'gap:8px;margin-top:10px';

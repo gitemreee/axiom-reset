@@ -10,7 +10,8 @@
     "build:single": "vite build --mode single",
     "preview": "vite preview",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "build:store": "vite build --mode store"
   },
   "devDependencies": {
     "jsdom": "^25.0.1",

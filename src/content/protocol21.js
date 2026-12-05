@@ -6,7 +6,7 @@
  */
 
 export const PHASES21 = [
-  { key: 'uyumsuzluk', name: 'Uyumsuzluk', sub: 'Kazı', days: [1, 7], tone: 'Yargısız röntgen. Şikâyeti davranışın diline çevir.' },
+  { key: 'uyumsuzluk', name: 'Uyumsuzluk', sub: 'Kendini keşfet', days: [1, 7], tone: 'Yargısız röntgen. Şikâyeti davranışın diline çevir.' },
   { key: 'belirsizlik', name: 'Belirsizlik', sub: 'Deney', days: [8, 14], tone: 'Merak. Vizyon MVP ve kimlik cümlesi taslağı.' },
   { key: 'kesif', name: 'Keşif', sub: 'Yön', days: [15, 21], tone: 'Netlik. İçgörü hiyerarşik bir oyuna dönüşür.' }
 ];
@@ -29,7 +29,7 @@ export const INTERRUPTS21 = [
  * writes — bu günün cevabının beslediği alan (fields anahtarı) | null
  */
 export const DAYS21 = [
-  // Hafta 1 · Uyumsuzluk (Kazı)
+  // Hafta 1 · Uyumsuzluk (Kendini keşfet)
   { d: 1, q: 'Katlanmayı öğrendiğin o sürekli, hafif tatminsizlik ne?', hint: 'Derin acı değil — tolere ettiğin şey. Ondan nefret etmiyorsan, ona katlanırsın.', action: 'Tek bir yükü yaz; bugün onu 2 dakika azalt.', writes: 'dissatisfaction' },
   { d: 2, q: 'Son bir yılda en sık dile getirdiğin üç şikâyet ne?', hint: 'Değiştirmediğin ama tekrar ettiğin cümleler.', action: 'Şikâyetlerden birini seç, tek cümleyle sahiplen.', writes: 'dissatisfaction' },
   { d: 3, q: 'Davranışlarını (sözlerini değil) izleyen biri, aslında ne istediğini söylerdi?', hint: 'Her davranış bir hedefe hizmet eder — adı konmamış olsa da.', action: 'Bugün bir davranışını dışarıdan izle, bir not al.', writes: 'hiddenGoal' },

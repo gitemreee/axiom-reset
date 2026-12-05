@@ -11,7 +11,7 @@ import { DISCLAIMERS } from '../content/strings.js';
 const MOODS = [
   { key: 'stres', name: 'Stres', dur: 120, c: ['#e3f4ec', '#ffffff', '#8fd3b866'],
     cues: ['Omuzlarını bırak; nefesi karnına indir', 'Nefes al… 4 · tut… 2 · ver… 6', 'Stres bedende bir dalga; izle, geçiyor'] },
-  { key: 'endise', name: 'Endişe', dur: 240, c: ['#e3f4ec', '#ffffff', '#9ad6bd66'],
+  { key: 'endise', name: 'Endişe', dur: 240, c: ['#e3f4ec', '#ffffff', '#A7C8B166'],
     cues: ['Şu an, bu odada ne var? 5 şey say', 'Endişe gelecekte yaşar; nefes şimdide', 'Kontrolünde olan tek küçük adım ne?'] },
   { key: 'ofke', name: 'Öfke', dur: 180, c: ['#fdeee4', '#ffffff', '#e0a97d66'],
     cues: ['Çeneni ve ellerini gevşet', 'Uzun ver: 4 al, 8 ver', 'Öfke bir sinyal; emir değil'] },
@@ -119,7 +119,7 @@ export function reduceView({ app, navigate }) {
         const log = st.axiom.logs[d] || (st.axiom.logs[d] = {});
         if (full && !log.care) log.care = true; // donanım dozu sayılır
       }, 'today');
-      if (full) toast('Donanım dozun işaretlendi.');
+      if (full) toast('Enerji ve öz bakım adımın işaretlendi.');
     }
   }
 

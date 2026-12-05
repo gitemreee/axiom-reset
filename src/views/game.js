@@ -122,9 +122,9 @@ export function gameView({ app, navigate }) {
     areas.set(f.key, ta);
   }
 
-  /* Kazı defteri — protokol günlerinin beslediği iki ham alan */
+  /* Keşif defteri — protokol günlerinin beslediği iki ham alan */
   const digCard = el('details', 'fold card');
-  const digSum = el('summary', '', 'Kazı defteri (ham notlar)');
+  const digSum = el('summary', '', 'Keşif defteri (ham notlar)');
   digCard.append(digSum, el('p', 'small muted', 'Protokolün 1–2. hafta cevapları buraya işlenir; elle de yazabilirsin.'));
   const digGrid = el('div', 'grid2');
   digGrid.style.marginTop = '14px';

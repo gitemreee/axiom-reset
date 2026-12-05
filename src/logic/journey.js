@@ -100,6 +100,38 @@ export function dayStatus(log) {
 }
 
 /**
+ * Takvim hücresi için tek kelimelik durum. Görünümler string karşılaştırır;
+ * dayStatus nesne döndürdüğü için doğrudan `=== 'done'` hep false olur.
+ * @param {object|null|undefined} log
+ * @returns {"done"|"partial"|"none"}
+ */
+export function dayState(log) {
+  if (!log) return "none";
+  const { done, partial } = dayStatus(log);
+  return done ? "done" : partial ? "partial" : "none";
+}
+
+/**
+ * 90 günlük yolculuğun konumu. Görüntülenen gün 1..90'da kalır ama faz ham
+ * günden hesaplanır; böylece 91. günden sonra "tamam" durumuna geçilir.
+ * @param {string} start YYYY-MM-DD (boş = başlanmadı)
+ * @param {number} L Boşalt fazı uzunluğu
+ * @param {string} [today]
+ * @returns {{raw:number, day:number, phase:string, finished:boolean, daysLeft:number}}
+ */
+export function journeyPosition(start, L, today = localDay()) {
+  const raw = start ? axDay(start, today) : 0;
+  const finished = raw > 90;
+  return {
+    raw,
+    day: Math.min(raw, 90),
+    phase: phaseFor(raw, L),
+    finished,
+    daysLeft: finished ? 0 : Math.max(0, 90 - raw),
+  };
+}
+
+/**
  * Kaydedilen pratik günü sayısı (prototipteki renderAxiom "done" sayacı):
  * core+evening işaretli ve başlangıç penceresi (start..start+89) içindeki günler.
  * @param {object} logs tarih → günlük kaydı

@@ -11,9 +11,9 @@ const CLIPS = import.meta.glob('../../assets/gallery/ornek-*.mp4', { eager: true
 const POSTERS = import.meta.glob('../../assets/gallery/ornek-*.webp', { eager: true, query: '?url', import: 'default' });
 
 const TITLES = [
-  ['Sabah rutini', 'Boşalt'], ['Ekran saatini yarıya indirmek', 'Eksilt'], ['İlk koşu haftası', 'Kodla'],
+  ['Sabah rutini', 'Alan aç'], ['Ekran saatini yarıya indirmek', 'Eksilt'], ['İlk koşu haftası', 'Yeni rutin'],
   ['Dağınık masadan sade masaya', 'Eksilt'], ['Her akşam tek cümle', 'Tekrarla'], ['Kendi başarı tanımı', 'Seç'],
-  ['Odakla geçen 20 dakika', 'Eşle'], ['AXI ile zor bir gün', 'Tekrarla'], ['Yön değiştirmek', 'Seç'], ['90. gün: yeniden ölçüm', 'Sabitle']
+  ['Odakla geçen 20 dakika', 'Eşle'], ['AXI ile zor bir gün', 'Tekrarla'], ['Yön değiştirmek', 'Seç'], ['90. gün: yeniden ölçüm', 'Sürdür']
 ];
 
 export function buildGallery({ still = false } = {}) {

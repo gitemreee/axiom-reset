@@ -60,11 +60,8 @@ export function onboardingView({ app, navigate }) {
       const name = inp.value.trim();
       if (!name) { toast('Adını yazarsan planını sana göre hazırlarız.'); inp.focus(); return; }
       if (!picked) { toast('Bir karakter seç — sonra değiştirebilirsin.'); return; }
-      store.setUi({ avatar: picked });
-      store.update((s) => {
-        s.axiom.name = name;
-        s.axiom.profil = { ...s.axiom.profil, cinsiyet: picked };
-      }, 'assess');
+      store.setUi({ avatar: picked }); // karakter yalnız görünüm; cinsiyet değerlendirmede ayrıca sorulur
+      store.update((s) => { s.axiom.name = name; }, 'assess');
       stepProgram();
     });
     const note = el('p', 'small muted', DISCLAIMERS.data);
@@ -81,7 +78,7 @@ export function onboardingView({ app, navigate }) {
     const list = el('div', 'stack');
     list.append(
       programCard(IMG.cover90, '90 GÜN', '90 Günde Kendini Değiştir',
-        'Köklü değişim isteyenler için: yaşam kodunu çıkar, sana özel tarihli eylem planınla gün gün ilerle. Boşalt · Kodla · Sabitle.',
+        'Köklü değişim isteyenler için: yaşam kodunu çıkar, sana özel tarihli eylem planınla gün gün ilerle. Alan aç · Yeni rutin · Sürdür.',
         () => finish('/program90')),
       programCard(IMG.cover21, '21 GÜN', '21 Günde Kendini Değiştir',
         'Hızlı bir başlangıç isteyenler için: günde 10–15 dakika — bir soru, küçük bir eylem, kısa bir akşam gözlemi.',

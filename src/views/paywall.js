@@ -10,7 +10,7 @@ import { makeScene } from '../app/app.js';
 import { store } from '../app/store.js';
 import { IMG } from '../ui/character.js';
 import {
-  PLANS, isPremium, grantPreview, clearPremium, restorePurchases, paywallBackPath
+  PLANS, isPremium, grantPreview, clearPremium, restorePurchases, paywallBackPath, PREVIEW_UNLOCK
 } from '../logic/premium.js';
 
 const HEADS = {
@@ -120,10 +120,15 @@ export function paywallView({ app, navigate }) {
   stack.append(wrap, cta, terms);
   sync();
 
+  let preview = null;
   function purchase() {
     // Play Billing henüz bağlı değil — sahte satın alma OLMAZ (dürüst çerçeve).
-    toast('Ödeme, uygulamanın Google Play sürümüyle birlikte açılacak. Şimdilik aşağıdaki önizleme kilidini kullanabilirsin.');
-    preview.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    if (PREVIEW_UNLOCK) {
+      toast('Ödeme, Google Play bağlantısıyla açılacak. Şimdilik aşağıdaki önizleme kilidini kullanabilirsin.');
+      preview?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    } else {
+      toast('Satın alma şu an kullanılamıyor. Lütfen daha sonra yeniden dene.');
+    }
   }
 
   /* Geri yükle + nötr kapatma */
@@ -137,14 +142,15 @@ export function paywallView({ app, navigate }) {
   stack.append(el('p', 'small muted pw-trust', 'Verilerin cihazında kalır. Hesap gerekmez.'));
   const legal = el('p', 'small muted pw-legal');
   const priv = el('a', '', 'Gizlilik');
-  priv.href = '#/tanitim';
+  priv.href = '#/gizlilik';
   const tos = el('a', '', 'Kullanım Koşulları');
-  tos.href = '#/tanitim';
+  tos.href = '#/kosullar';
   legal.append('Abonelikler Google Play üzerinden yönetilir ve iptal edilir. ', priv, ' · ', tos);
   stack.append(legal);
 
-  /* Önizleme kilidi — ödeme bağlanana kadar */
-  const preview = el('article', 'card dim pw-preview');
+  /* Önizleme kilidi — yalnız önizleme kanalında; mağaza derlemesinde hiç oluşmaz */
+  if (!PREVIEW_UNLOCK) return null;
+  preview = el('article', 'card dim pw-preview');
   preview.append(el('div', 'eyebrow', 'ÖNİZLEME SÜRÜMÜ'),
     el('p', 'small', 'Ödeme altyapısı (Google Play) Android paketiyle bağlanacak. Bu önizlemede Premium’u ücretsiz açıp tüm akışı deneyebilirsin; gerçek sürümde bu kart olmayacak.'),
     btn('btn sage small-btn', 'Önizleme kilidini aç', () => {

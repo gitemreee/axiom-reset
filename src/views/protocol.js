@@ -208,7 +208,7 @@ function renderDay({ app, navigate, threads }) {
         }
       }, 'protocol');
       axi.set('celebrate', { revertMs: 1000 });
-      toast('Yaptın. Bu sayılır.');
+      toast('Tamamlandı. İlerlemen kaydedildi.');
       render();
     });
     if (store.state.protocol21.entries[viewing]?.actionDone) {

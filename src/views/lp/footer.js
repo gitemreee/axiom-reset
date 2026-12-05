@@ -42,10 +42,15 @@ export function buildFooter() {
     legal.append(d);
   }
 
+  const links = el('nav', 'lp-foot-links');
+  const lp = el('a', '', 'Gizlilik Politikası'); lp.href = '#/gizlilik';
+  const lt = el('a', '', 'Kullanım Koşulları'); lt.href = '#/kosullar';
+  links.append(lp, lt);
+
   const bottom = el('div', 'lp-foot-bottom');
   bottom.append(
     el('span', '', '© ' + new Date().getFullYear() + ' AXIOM. Tüm hakları saklıdır.'),
     el('span', 'lp-foot-draft', 'Hukuki metinler taslaktır; yayın öncesi gözden geçirilecektir.'));
-  f.append(top, legal, bottom);
+  f.append(top, legal, links, bottom);
   return f;
 }

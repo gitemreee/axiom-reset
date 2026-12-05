@@ -3,7 +3,7 @@
  * Sıra: fidan (başlangıç), kalp (ilişkiler), kitap (öğrenme), çanta (iş),
  * para, ampul (zihin), güneş (yeni gün).
  */
-const PAL = { k: '#141c17', g: '#1f7a5c', m: '#9ad6bd', w: '#ffffff', o: '#f2945c' };
+const PAL = { k: '#17211C', g: '#2B7A57', m: '#A7C8B1', w: '#ffffff', o: '#D4B866' };
 
 export const PIXEL_ICONS = [
   { name: 'fidan', rows: ['..kk.kk..', '.kmmkggk.', '.kmmkggk.', '..kkkkk..', '....k....', '.kkkkkkk.', '.kooooook', '..kooook.', '..kkkkk..'] },

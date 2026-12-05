@@ -91,6 +91,11 @@ export function moreView({ app, navigate }) {
   remRow.append(rem);
   set.append(fxRow, remRow, el('p', 'small muted', DISCLAIMERS.general));
   set.lastChild.style.marginTop = '12px';
+  const legalRow = el('p', 'small legal-inline');
+  const lp = el('a', '', 'Gizlilik Politikası'); lp.href = '#/gizlilik';
+  const lt = el('a', '', 'Kullanım Koşulları'); lt.href = '#/kosullar';
+  legalRow.append(lp, ' · ', lt);
+  set.append(legalRow);
   stack.append(set);
 
   return null;

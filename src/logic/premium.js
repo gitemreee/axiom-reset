@@ -1,13 +1,39 @@
 /**
- * Premium (entitlement) katmanı — docs/PAYWALL.md v1.0.
- * Tek kilit iki programı birden açar. Durum store.ui.premium içinde tutulur:
- *   { kind: 'preview'|'monthly'|'annual'|'trial'|'lifetime', since: ISO, until?: ISO }
- * Bu sürümde gerçek ödeme YOK: Play Billing / RevenueCat, Android (Capacitor)
- * paketlemesiyle bağlanacak. Önizlemede yalnız 'preview' kilidi verilebilir;
- * satın alma akışları dürüst bir "henüz bağlı değil" mesajı gösterir.
+ * Premium (entitlement) katmanı — docs/PAYWALL.md.
+ * Tek kilit iki programı birden açar.
+ *
+ * GÜVEN MODELİ (AXIOM 2.0, P0):
+ *  - Gerçek yetki yalnızca ödeme sağlayıcısından gelir (Play Billing / RevenueCat).
+ *    Sağlayıcı her açılışta sorgulanır; sonuç BELLEKTE tutulur (`billingEntitlement`),
+ *    localStorage'daki bir bayrak tek başına premium açamaz.
+ *  - 'preview' kilidi yalnız önizleme kanalında (VITE_PREVIEW_UNLOCK !== '0') geçerlidir;
+ *    mağaza derlemesi (`npm run build:store`) bu kilidi tamamen kapatır.
+ *  - Sağlayıcı henüz bağlı değil: mağaza derlemesinde premium, Billing gelene kadar kapalıdır.
  */
 import { store } from '../app/store.js';
 import { localDay } from './journey.js';
+
+/** Önizleme kanalı mı? Mağaza derlemesi .env.store ile '0' yapar. */
+export const PREVIEW_UNLOCK = import.meta.env?.VITE_PREVIEW_UNLOCK !== '0';
+
+/**
+ * Ödeme sağlayıcısından gelen yetki (bellekte). Billing modülü bağlandığında
+ * `setBillingEntitlement({ kind, until? })` çağrılır; null = yetki yok.
+ */
+let billingEntitlement = null;
+export function setBillingEntitlement(ent) {
+  billingEntitlement = ent && ent.kind ? { ...ent } : null;
+  store.notify('premium');
+}
+
+/** Saf karar fonksiyonu (test edilir). */
+export function decidePremium({ billing, stored, previewAllowed, today }) {
+  if (billing && billing.kind) {
+    if (billing.kind === 'lifetime') return true;
+    return !!billing.until && billing.until >= today;
+  }
+  return !!(previewAllowed && stored && stored.kind === 'preview');
+}
 
 /** Fiyatlar TR vitrini içindir; Play Console'da manuel sabitlenir (PAYWALL.md §2). */
 export const PLANS = [
@@ -30,14 +56,17 @@ export const PLANS = [
 ];
 
 export function isPremium() {
-  const p = store.ui.premium;
-  if (!p || !p.kind) return false;
-  if (p.kind === 'lifetime' || p.kind === 'preview') return true;
-  return !!p.until && p.until >= localDay();
+  return decidePremium({
+    billing: billingEntitlement,
+    stored: store.ui.premium,
+    previewAllowed: PREVIEW_UNLOCK,
+    today: localDay()
+  });
 }
 
 /** Önizleme kilidi — ödeme bağlanana kadar test için. */
 export function grantPreview() {
+  if (!PREVIEW_UNLOCK) return;
   store.setUi({ premium: { kind: 'preview', since: localDay() } });
   store.notify('premium');
 }

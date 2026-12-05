@@ -34,7 +34,7 @@ function pathAt(pts, t) {
   return [catmull(a[1], b[1], c[1], d[1], u), catmull(a[2], b[2], c[2], d[2], u)];
 }
 
-const LEAF_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20C4 10 10 4 20 4c0 10-6 16-16 16Z" fill="#3fae8c"/><path d="M4 20 15 9" stroke="#1f7a5c" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg>';
+const LEAF_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20C4 10 10 4 20 4c0 10-6 16-16 16Z" fill="#3E9B6A"/><path d="M4 20 15 9" stroke="#2B7A57" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg>';
 
 /**
  * Başlığın arkasında dönen cam pusula. Beyaz zeminde üretildi; multiply ile beyaz kaybolur,

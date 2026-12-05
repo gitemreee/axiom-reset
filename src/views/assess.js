@@ -469,7 +469,7 @@ export function assessView({ app, navigate, threads }) {
     const planCard = el('div', 'card dim');
     planCard.style.color = 'var(--ink)';
     planCard.append(el('div', 'eyebrow', '90 GÜNLÜK PLANIN HAZIR'),
-      el('p', '', `Boşalt ${L} gün · Kodla 63. güne kadar · Sabitle 64–90. Cevaplarından kişisel eylem planın çıkarıldı.`),
+      el('p', '', `Alan aç ${L} gün · Yeni rutin 63. güne kadar · Sürdür 64–90. Cevaplarından kişisel eylem planın hazırlandı.`),
       el('p', 'small muted', 'Bu bir çalışma planı; biyolojik bir zorunluluk veya garanti değil.'));
     const goPlan = btn('btn small-btn', 'Planımı gör', () => navigate('/plan'));
     const goP = btn('btn ghost small-btn', '21 günlük protokol (ayrı)', () => navigate('/protokol'));
@@ -521,7 +521,7 @@ export function assessView({ app, navigate, threads }) {
     });
     ctx.closePath();
     ctx.fillStyle = 'rgba(31,122,92,.20)';
-    ctx.strokeStyle = '#1f7a5c';
+    ctx.strokeStyle = '#2B7A57';
     ctx.lineWidth = 2;
     ctx.fill(); ctx.stroke();
     ctx.fillStyle = '#425049';

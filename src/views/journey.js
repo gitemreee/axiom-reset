@@ -1,11 +1,12 @@
 /**
- * 90 günlük yolculuk — Boşalt (1–L) · Kodla (L+1–63) · Sabitle (64–90).
+ * 90 günlük yolculuk — Alan aç (1–L) · Yeni rutin (L+1–63) · Sürdür (64–90).
  * Gün kaçırmak ilerlemeyi silmez; kırmızı yok, sıfırlanan seri yok.
  */
 import { el, btn, toast, setInputValue } from '../ui/dom.js';
 import { makeScene, buildTopbar } from '../app/app.js';
 import { store } from '../app/store.js';
-import { localDay, axDay, axDate, phaseFor, dayStatus, countPracticeDays } from '../logic/journey.js';
+import { localDay, axDay, axDate, phaseFor, dayState, countPracticeDays } from '../logic/journey.js';
+import { PHASE, PHASE_TRIO } from '../content/terms.js';
 
 export function journeyView({ app, navigate, threads }) {
   const { scene, body } = makeScene({ light: true, nav: true, activePath: '/yolculuk', wide: true });
@@ -24,7 +25,7 @@ export function journeyView({ app, navigate, threads }) {
 
     const head = el('div');
     head.append(el('div', 'eyebrow', '90 GÜNLÜK YOLCULUK'));
-    const h = el('h1', '', 'Boşalt · Kodla · Sabitle');
+    const h = el('h1', '', PHASE_TRIO);
     h.style.cssText = 'font-size:clamp(26px,6vw,34px);margin-top:6px';
     head.append(h, el('p', 'small muted', 'Süreler bir çalışma çerçevesi; değişimin son tarihi değil. Bir gün kaçırınca ilerlemen silinmez.'));
     stack.append(head);
@@ -55,9 +56,9 @@ export function journeyView({ app, navigate, threads }) {
 
     const track = el('div', 'phase-track');
     const phases = [
-      ['Boşalt', `1–${L}. gün`, 'bosalt'],
-      ['Kodla', `${L + 1}–63. gün`, 'kodla'],
-      ['Sabitle', '64–90. gün', 'sabitle']
+      [PHASE.bosalt.name, `1–${L}. gün`, 'bosalt'],
+      [PHASE.kodla.name, `${L + 1}–63. gün`, 'kodla'],
+      [PHASE.sabitle.name, '64–90. gün', 'sabitle']
     ];
     for (const [name, range, key] of phases) {
       const d = el('div', phase === key ? 'active' : '');
@@ -70,7 +71,7 @@ export function journeyView({ app, navigate, threads }) {
     for (let i = 0; i < 90; i++) {
       const date = axDate(a.start, i);
       const log = a.logs[date];
-      const status = log ? dayStatus(log) : 'none';
+      const status = dayState(log);
       const cell = el('span', 'day-cell' +
         (status === 'done' ? ' done' : status === 'partial' ? ' partial' : '') +
         (i + 1 === day ? ' today' : ''), String(i + 1));

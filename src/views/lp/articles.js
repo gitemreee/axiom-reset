@@ -39,9 +39,9 @@ const RESET = [
   ['T', 'Tekrarla', 'Seçtiğin adımı küçük hâliyle her gün tekrar edersin. Bir günü kaçırmak hiçbir şeyi sıfırlamaz; çizgi kaldığı yerden devam eder. Doksanıncı günde yeniden ölçer, farkı kendin görürsün.']
 ];
 const PHASES = [
-  ['Boşalt', '1–21. gün', 'Yeni hiçbir şey eklemezsin. Her gün tek bir yükü bırakır, kendine yer açarsın.'],
-  ['Kodla', '22–63. gün', 'Açılan alana tek bir alışkanlık yerleştirir, onu günündeki sabit bir âna bağlarsın.'],
-  ['Sabitle', '64–90. gün', 'Alışkanlığı zor haftalarda da sürdürür, doksanıncı günde başladığın noktayı yeniden ölçersin.']
+  ['Alan aç', '1–21. gün', 'Yeni hiçbir şey eklemezsin. Her gün tek bir yükü bırakır, kendine yer açarsın.'],
+  ['Yeni rutin', '22–63. gün', 'Açılan alana tek bir alışkanlık yerleştirir, onu günündeki sabit bir âna bağlarsın.'],
+  ['Sürdür', '64–90. gün', 'Alışkanlığı zor haftalarda da sürdürür, doksanıncı günde başladığın noktayı yeniden ölçersin.']
 ];
 
 export function buildReset() {

@@ -9,6 +9,7 @@ import { localDay, axDay, phaseFor } from '../logic/journey.js';
 import { crisisMatch } from '../logic/crisis.js';
 import { MENTOR_TOPICS, RETURN_COPY, DISCLAIMERS } from '../content/strings.js';
 import axiPortrait from '../assets/img/axi-green.webp';
+import { phaseName } from '../content/terms.js';
 
 let sheetOpen = false;
 
@@ -26,7 +27,7 @@ function planLite() {
   const day = a.start ? axDay(a.start, localDay()) : 0;
   const L = a.assessment.L || 21;
   const ph = a.start ? phaseFor(Math.min(day, 91), L) : 'sifir';
-  const phName = { sifir: 'Sıfır noktası', bosalt: 'Boşalt', kodla: 'Kodla', sabitle: 'Sabitle', tamam: 'Tamamlandı' }[ph];
+  const phName = phaseName(ph);
   return { day, phName, mini: a.assessment.plan ? null : null };
 }
 
@@ -75,7 +76,7 @@ function openSheet() {
   const log = s.axiom.logs[localDay()] || {};
   const p = planLite();
   if (away >= 2) say(name + RETURN_COPY.fewDays(away));
-  else if (log.core && log.evening) say(name + 'bugünün tamam. Yaptın; bu sayılır. 🌱');
+  else if (log.core && log.evening) say(name + 'bugünkü hedeflerini tamamladın. İlerlemen kaydedildi.');
   else if (p) say(`${name}${p.phName}${p.day ? ` · Gün ${Math.min(p.day, 90)}` : ''}. Bugün küçük olan yeter — ne üzerine konuşalım?`);
   else say(name + 'merhaba! Henüz 90 günlük planın yok. İstersen önce kısa tanışma + 31 soruyla planını çıkaralım.');
 

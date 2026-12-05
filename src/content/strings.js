@@ -6,11 +6,11 @@
  * AXI yerel senaryolarla çalışır; bu her diyalog yüzeyinde belirtilir.
  */
 
-export const AXI_TAG = 'AXI yerel senaryolarla çalışır; yazdıkların hiçbir yere gönderilmez.';
+export const AXI_TAG = 'AXI şu an rehber modunda: hazır senaryolarla yanıt verir, yazdıkların cihazından çıkmaz.';
 
 export const WELCOME = {
-  greet: 'Selam, ben AXI. Burası sana görev yükleyen bir yer değil; hayatında yeniden alan açtığın bir çalışma alanı.',
-  notExam: 'Bu bir sınav değil. İstediğinde durur, döner, kaldığın yerden devam edersin.',
+  greet: 'Ben AXI. Sana yeni görevler yüklemek için değil, gününde yeniden alan açmana yardım etmek için buradayım.',
+  notExam: 'Bu bir sınav değil. İstediğin zaman ara verip kaldığın yerden devam edebilirsin.',
   ask: 'Şu an neye ihtiyacın var?'
 };
 
@@ -19,7 +19,7 @@ export const NEEDS = [
   {
     key: 'yuk', title: 'Üzerimdeki yükü azaltmak', small: 'Her şey çok fazla; önce nefes payı lazım.',
     glyph: 'layers', scene: 'breath', sceneAfter: 'breath',
-    axi: 'O zaman bugün hiçbir şey eklemiyoruz. Tek bir yükü biraz hafifletmeyi deneyelim mi?',
+    axi: 'O hâlde bugün hiçbir şey eklemiyoruz. Tek bir yükü biraz hafifletmekle başlayalım mı?',
     action: { title: 'Bir yükü 2 dakikalığına kapat', desc: 'Bildirimleri sustur, masandan tek bir şeyi kaldır ya da bir sekme kapat. Küçük ve geri alınabilir olsun.' }
   },
   {
@@ -31,8 +31,8 @@ export const NEEDS = [
   {
     key: 'baslangic', title: 'Yeniden başlamak', small: 'Daha önce denedim, koptu. Dönmek istiyorum.',
     glyph: 'spark', scene: 'path', sceneAfter: 'path',
-    axi: 'Önceki emeğin silinmedi; arada kısa bir boşluk var, o kadar. Bugün nereden dönmek istersin?',
-    action: { title: 'İki dakikalık dönüş', desc: 'Bıraktığın şeyin en küçük parçasını seç, sadece 2 dakika yap. Fazlası hediye.' }
+    axi: 'Önceki emeğin kaybolmadı; yalnızca kısa bir ara verdin. Bugün nereden devam etmek istersin?',
+    action: { title: 'İki dakikalık dönüş', desc: 'Bıraktığın şeyin en küçük parçasını seç ve yalnızca 2 dakika ayır. Fazlası hediye.' }
   },
   {
     key: 'nefes', title: 'Sadece nefes almak', small: 'Şu an karar bile yorucu.',
@@ -43,8 +43,8 @@ export const NEEDS = [
 ];
 
 export const AFTER_ACTION = {
-  done: 'Yaptın. Bu sayılır.',
-  framing: 'Bugünün tamam. Küçük olan standart; fazlası hediye.',
+  done: 'Tamamlandı. İlerlemen kaydedildi.',
+  framing: 'Bugünkü hedefini tamamladın. Küçük adım standarttır; fazlası hediye.',
   next: 'Yarın buradan devam edebilirsin. İstersen önünde iki yol var:'
 };
 
@@ -54,15 +54,15 @@ export const PATHS = {
 };
 
 export const RETURN_COPY = {
-  oneDay: 'Dün olmadı; emeğin silinmedi. Bugün nereden dönmek istersin?',
-  fewDays: (n) => `${n} gündür yoktun; araştırmaya göre bu, süreci bozmaz. Bugün 2 dakikalık sürüm yeter.`,
-  long: 'Uzun zaman oldu; eski emeğin kaydında duruyor. İstersen birlikte yeni bir sayfa açalım.',
+  oneDay: 'Dün ara verdin. İlerlemen kaybolmadı; bugün yeniden başlayabiliriz.',
+  fewDays: (n) => `${n} gün ara verdin. Bu, süreci bozmaz; bugün 2 dakikalık sürüm yeter.`,
+  long: 'Uzun bir ara oldu. Önceki kayıtların duruyor; istersen birlikte yeni bir sayfa açalım.',
   curious: 'Seni ne uzaklaştırdı? Tek engel, tek B planı yeter.'
 };
 
 export const DISCLAIMERS = {
   general: 'AXIOM kişisel düzen ve alışkanlık pratiği için bir araçtır; tıbbi, psikolojik ya da terapötik bir hizmet değildir ve bunların yerini tutmaz. Uyku, ruh hâli ya da sağlığınla ilgili bir endişen varsa bir uzmana danışmanı öneririz.',
-  data: 'Verilerin yalnızca bu cihazda, tarayıcında saklanır. Dilediğinde yedekleyebilir veya silebilirsin.',
+  data: 'Verilerin yalnızca bu cihazda saklanır. İstediğin zaman yedekleyebilir veya silebilirsin.',
   symbolic: 'Sarmal ve iplik görselleri sembolik bir anlatımdır; DNA’nı, beynini veya ruhunu ölçmez.',
   crisis: 'Yazdıkların, zor bir dönemden geçiyor olabileceğini düşündürüyor. Burası koçluk pratiği için bir alan; böyle zamanlarda bir uzmanla konuşmak iyi gelebilir — Türkiye’de 182 üzerinden randevu alabilirsin, acil durumda 112.'
 };
@@ -70,7 +70,7 @@ export const DISCLAIMERS = {
 export const AXI_DAILY = {
   fresh: 'Yeni bir şey eklemek zorunda değilsin. Bugün neye yer açmak istersin?',
   hasGoal: (goal) => `Yönün: "${goal}". Bugün bunun 2 dakikalık hâli yeter.`,
-  done: 'Bugünün tamam. Akşam tek cümlelik bir gözlem yeter.',
+  done: 'Çekirdek adımın tamam. Gün kapanırken tek cümlelik bir gözlem yeterli.',
   evening: 'Gün kapanırken: bugün neyi fark ettin?'
 };
 

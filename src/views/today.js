@@ -6,7 +6,8 @@
 import { el, btn, icon, toast, setInputValue } from '../ui/dom.js';
 import { makeScene, buildTopbar } from '../app/app.js';
 import { store } from '../app/store.js';
-import { localDay, axDay, axDate, phaseFor, dayStatus, countPracticeDays } from '../logic/journey.js';
+import { localDay, axDay, axDate, phaseFor, dayState, countPracticeDays, journeyPosition } from '../logic/journey.js';
+import { relabelDeep, phaseName, CARE_NAME } from '../content/terms.js';
 import { RETURN_COPY } from '../content/strings.js';
 import { day21 } from '../content/protocol21.js';
 import { buildPlan90 } from '../logic/plan90.js';
@@ -31,15 +32,16 @@ export function todayView({ app, navigate }) {
   let plan = null;
   try {
     if (s0.axiom.assessment) {
-      plan = buildPlan90({
+      plan = relabelDeep(buildPlan90({
         name: s0.axiom.name || '', answers: s0.axiom.answers, assessment: s0.axiom.assessment,
         profil: s0.axiom.profil || {}, degisim: s0.axiom.degisim || [], motivasyon: s0.axiom.motivasyon || {},
         startDate: s0.axiom.start || localDay()
-      });
+      }));
     }
   } catch { plan = null; }
   const L = s0.axiom.assessment?.L || 21;
-  const planDay = s0.axiom.start ? Math.min(axDay(s0.axiom.start, localDay()), 90) : 0;
+  const pos = journeyPosition(s0.axiom.start, L);
+  const planDay = pos.day;
 
   const away = store.daysAway();
   store.markSeen();
@@ -59,7 +61,7 @@ export function todayView({ app, navigate }) {
   h1.append(wave);
   gl.append(h1);
   const phName = planDay
-    ? ({ bosalt: 'Boşalt', kodla: 'Kodla', sabitle: 'Sabitle', tamam: 'Tamamlandı', sifir: 'Sıfır noktası' }[phaseFor(planDay, L)] || '')
+    ? phaseName(pos.phase)
     : '';
   gl.append(el('div', 'sub', new Date().toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', weekday: 'long' }) +
     (planDay ? ` · Gün ${planDay}/90 · ${phName}` : '')));
@@ -191,12 +193,12 @@ export function todayView({ app, navigate }) {
     tl.append(secG);
     const miniBtn = !todayLog(store.state).core ? btn('btn quiet', `2 dk hali yeter: ${coreMini} — yaptım`, () => {
       store.update((st) => { const l = todayLog(st); l.core = true; l.mini = true; }, 'today');
-      toast('Yaptın. Bu sayılır.');
+      toast('Tamamlandı. İlerlemen kaydedildi.');
       refresh();
     }) : null;
     if (miniBtn) miniBtn.style.cssText = 'padding:6px 0 0;min-height:0;font-size:12.5px;color:var(--violet-deep)';
     cardRow(tl, 'core', 'Çekirdek', true, 'Çekirdek Eylem', coreFull, plan?.core?.coreMinutes || 2, miniBtn);
-    cardRow(tl, 'care', 'Donanım', false, 'Donanım Dozu',
+    cardRow(tl, 'care', 'Öz bakım', false, CARE_NAME,
       donanim.length ? 'Birini seç: ' + donanim.join(' / ') : 'Küçük bir iyilik: su, yürüyüş, mola.', 10);
 
     const secA = el('div', 'tl-section'); secA.append(el('div', 'eyebrow', 'AKŞAM'));
@@ -260,14 +262,14 @@ export function todayView({ app, navigate }) {
       return c;
     };
     const defs = document.createElementNS('http://www.w3.org/2000/svg', 'defs');
-    defs.innerHTML = '<linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1f7a5c"/><stop offset="1" stop-color="#3fae8c"/></linearGradient>';
+    defs.innerHTML = '<linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2B7A57"/><stop offset="1" stop-color="#3E9B6A"/></linearGradient>';
     svg.append(defs, mk('track'), mk('fill'));
     box.append(svg, el('div', 'val', '%' + pct));
     const stats = el('div', 'ring-stats');
     const total = countPracticeDays(store.state.axiom.logs, store.state.axiom.start);
     const items = [
-      [`Bugün ${done} / ${FLAGS.length} madde`, '#1f7a5c'],
-      [`Toplam pratik: ${total} gün`, '#3fae8c'],
+      [`Bugün ${done} / ${FLAGS.length} madde`, '#2B7A57'],
+      [`Toplam pratik: ${total} gün`, '#3E9B6A'],
       [planDay ? `Gün ${planDay} / 90 · ${phName}` : 'Yolculuk başlamadı', '#f2945c']
     ];
     for (const [txt, col] of items) {
@@ -288,7 +290,7 @@ export function todayView({ app, navigate }) {
     for (let i = 1; i <= 90; i++) {
       const date = axDate(start, i - 1);
       const log = store.state.axiom.logs[date];
-      const st = log ? dayStatus(log) : 'none';
+      const st = dayState(log);
       const chip = el('div', 'day-chip' +
         (st === 'done' ? ' done' : st === 'partial' ? ' partial' : '') +
         (i === planDay ? ' current' : i > planDay ? ' future' : ''));
@@ -314,7 +316,7 @@ export function todayView({ app, navigate }) {
       const d = new Date(now); d.setDate(now.getDate() - dow + i);
       const iso = localDay(d);
       const log = store.state.axiom.logs[iso];
-      const st = log ? dayStatus(log) : 'none';
+      const st = dayState(log);
       const wb = el('div', 'wb');
       const bar = el('div', 'bar' + (st === 'done' ? ' done' : st === 'partial' ? ' partial' : ''));
       bar.style.height = st === 'done' ? '52px' : st === 'partial' ? '32px' : '10px';

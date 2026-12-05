@@ -49,26 +49,26 @@ const ROUTE = [
   'M132 300 C 150 272, 158 282, 180 258 C 202 234, 214 208, 236 186',
   'M236 186 C 256 168, 260 148, 284 128 C 302 113, 314 96, 326 80'
 ];
-const LEG_NAMES = ['BOŞALT', 'KODLA', 'SABİTLE'];
+const LEG_NAMES = ['ALAN AÇ', 'YENİ RUTİN', 'SÜRDÜR'];
 const LEG_DAYS = [[1, 21], [22, 63], [64, 90]];
 
 function mapSvg() {
-  return '<svg viewBox="0 0 360 440" role="img" aria-label="Doksan günlük yükseliş haritası: Boşalt, Kodla ve Sabitle fazlarıyla vadiden zirveye tırmanan tek bir yol.">' +
+  return '<svg viewBox="0 0 360 440" role="img" aria-label="Doksan günlük yükseliş haritası: Alan aç, Yeni rutin ve Sürdür evreleriyle vadiden zirveye tırmanan tek bir yol.">' +
     '<g aria-hidden="true">' +
     '<path d="M0 440 L0 408 C 90 396, 170 330, 232 262 C 286 203, 318 136, 344 92 L360 72 L360 440 Z" fill="#ffffff" fill-opacity=".55"/>' +
     '<path d="M0 440 L0 426 C 110 416, 196 364, 258 304 C 308 256, 334 198, 352 160 L360 150 L360 440 Z" fill="#cfe7da"/>' +
-    '<g stroke="#141c17" stroke-opacity=".06"><line x1="0" y1="350" x2="360" y2="350"/><line x1="0" y1="260" x2="360" y2="260"/><line x1="0" y1="170" x2="360" y2="170"/></g></g>' +
-    '<g fill="none" stroke="#141c17" stroke-opacity=".14" stroke-width="1.5" stroke-dasharray="3 7">' +
+    '<g stroke="#17211C" stroke-opacity=".06"><line x1="0" y1="350" x2="360" y2="350"/><line x1="0" y1="260" x2="360" y2="260"/><line x1="0" y1="170" x2="360" y2="170"/></g></g>' +
+    '<g fill="none" stroke="#17211C" stroke-opacity=".14" stroke-width="1.5" stroke-dasharray="3 7">' +
     ROUTE.map((d) => `<path d="${d}"/>`).join('') + '</g>' +
     '<g class="legs" fill="none" stroke-width="3.5" stroke-linecap="round">' +
-    ['#9ad6bd', '#3fae8c', '#1f7a5c'].map((c, i) =>
+    ['#A7C8B1', '#3E9B6A', '#2B7A57'].map((c, i) =>
       `<path pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="1" stroke="${c}" d="${ROUTE[i]}"/>`).join('') + '</g>' +
-    '<g aria-hidden="true"><line x1="326" y1="80" x2="326" y2="50" stroke="#1f7a5c" stroke-width="2"/><path d="M326 50 L348 57 L326 64 Z" fill="#1f7a5c"/></g>' +
-    '<g fill="#fff" stroke="#1f7a5c" stroke-width="2"><circle cx="30" cy="388" r="5"/><circle cx="132" cy="300" r="5"/><circle cx="236" cy="186" r="5"/><circle cx="326" cy="80" r="5"/></g>' +
-    '<g class="lp-mile" fill="#5a6b63" font-size="11"><text x="24" y="372">GÜN 1 — BUGÜN</text>' +
-    '<text x="140" y="318">BOŞALT ✓</text><text x="244" y="206">KODLA ✓</text>' +
+    '<g aria-hidden="true"><line x1="326" y1="80" x2="326" y2="50" stroke="#2B7A57" stroke-width="2"/><path d="M326 50 L348 57 L326 64 Z" fill="#2B7A57"/></g>' +
+    '<g fill="#fff" stroke="#2B7A57" stroke-width="2"><circle cx="30" cy="388" r="5"/><circle cx="132" cy="300" r="5"/><circle cx="236" cy="186" r="5"/><circle cx="326" cy="80" r="5"/></g>' +
+    '<g class="lp-mile" fill="#5D6A63" font-size="11"><text x="24" y="372">GÜN 1 — BUGÜN</text>' +
+    '<text x="140" y="318">ALAN AÇ ✓</text><text x="244" y="206">YENİ RUTİN ✓</text>' +
     '<text x="318" y="42" text-anchor="end">GÜN 90</text></g>' +
-    '<g class="rider"><circle r="12" fill="#1f7a5c" opacity=".22"/><circle r="5" fill="#1f7a5c"/><circle r="2" fill="#fff"/></g>' +
+    '<g class="rider"><circle r="12" fill="#2B7A57" opacity=".22"/><circle r="5" fill="#2B7A57"/><circle r="2" fill="#fff"/></g>' +
     '</svg>';
 }
 
@@ -127,7 +127,7 @@ export function createStory({ chipSrc }) {
   const panel = el('div', 'lp-panel');
   const mtn = el('div', 'lp-mtn');
   mtn.innerHTML = '<svg viewBox="0 0 1200 400" preserveAspectRatio="none" aria-hidden="true">' +
-    '<path d="M0 400 L0 250 C 160 200, 260 120, 400 150 C 520 175, 600 90, 760 70 C 900 52, 1040 150, 1200 120 L1200 400 Z" fill="#e7f2ec"/>' +
+    '<path d="M0 400 L0 250 C 160 200, 260 120, 400 150 C 520 175, 600 90, 760 70 C 900 52, 1040 150, 1200 120 L1200 400 Z" fill="#DCEEE2"/>' +
     '<path d="M0 400 L0 320 C 200 280, 330 230, 520 260 C 700 288, 860 210, 1020 230 C 1100 240, 1160 260, 1200 250 L1200 400 Z" fill="#d6ebe0"/></svg>';
   const mapWrap = el('div', 'lp-map');
   const readout = el('div', 'lp-map-read mono');

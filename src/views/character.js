@@ -12,12 +12,11 @@ export function characterView({ app, navigate }) {
   const stack = el('div', 'stack');
   body.append(stack);
   stack.append(el('h1', 'onb-title', 'Karakterini seç'),
-    el('p', 'onb-sub', 'Programların boyunca seninle yürüyecek karakter.'));
+    el('p', 'onb-sub', 'Programların boyunca seninle yürüyecek karakter. Yalnızca görünümü değiştirir; profil bilgilerini etkilemez.'));
   const grid = el('div', 'char-grid');
   for (const [kind, label] of [['kadin', 'Kadın'], ['erkek', 'Erkek']]) {
     const c = btn('char-card', '', () => {
       store.setUi({ avatar: kind });
-      store.update((s) => { s.axiom.profil = { ...s.axiom.profil, cinsiyet: kind }; }, 'assess');
       toast('Karakterin güncellendi.');
       navigate('/bugun');
     }, { 'aria-pressed': String((store.ui.avatar || 'kadin') === kind) });

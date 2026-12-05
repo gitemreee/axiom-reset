@@ -6,7 +6,7 @@
  */
 import { el } from '../../ui/dom.js';
 
-const SPARK = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 0c.8 5.6 3.6 8.6 10 10-6.4 1.4-9.2 4.4-10 10-.8-5.6-3.6-8.6-10-10 6.4-1.4 9.2-4.4 10-10z" fill="#e7f2ec"/></svg>';
+const SPARK = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 0c.8 5.6 3.6 8.6 10 10-6.4 1.4-9.2 4.4-10 10-.8-5.6-3.6-8.6-10-10 6.4-1.4 9.2-4.4 10-10z" fill="#DCEEE2"/></svg>';
 
 export function createManifesto({ IMG }) {
   const section = el('section', 'lp-mani');
@@ -68,27 +68,27 @@ export function createManifesto({ IMG }) {
   word('Başarı', true, r1); word('bir', false, r1); word('yarış', false, r1); word('değil;', false, r1);
   word('sana', false, r2); word('ait', false, r2); word('bir', false, r2); word('hayat.', true, r2);
   intro.append(r1, r2);
-  label('AXIOM × RESET', '#e7f2ec', -6, { big: false, parent: intro, pos: { top: '-.95em', left: '0' } });
+  label('AXIOM × RESET', '#DCEEE2', -6, { big: false, parent: intro, pos: { top: '-.95em', left: '0' } });
   label('senin hızında', '#f8c4a1', -4, { big: false, parent: intro, pos: { top: '-1.1em', left: '4.6em' } });
-  label('90 gün · 21 gün', '#9ad6bd', 4, { big: false, parent: intro, pos: { bottom: '-1em', left: '.6em' } });
+  label('90 gün · 21 gün', '#A7C8B1', 4, { big: false, parent: intro, pos: { bottom: '-1em', left: '.6em' } });
   track.append(intro);
 
   /* 2 — cümle akışı */
   sticker(IMG.axiGreen, 1.15, -10, true, 'axi');
   word('Önce'); word('yükünü', true); word('bırak,');
   const stack = el('span', 'lp-stack');
-  label('boşalt', '#f8c4a1', -8, { dot: true, parent: stack });
-  label('yer aç', '#9ad6bd', 6, { big: false, parent: stack });
+  label('alan aç', '#f8c4a1', -8, { dot: true, parent: stack });
+  label('yer aç', '#A7C8B1', 6, { big: false, parent: stack });
   track.append(stack);
   word('sonra'); word('tek', true); word('bir'); word('yön', true); word('seç.');
   spark(); sticker(IMG.charKadin, 1.05, 8, true);
   word('Küçük'); word('adımını'); word('her', true); word('gün', true); word('aynı'); word('âna'); word('bağla');
-  label('kodla', '#e7f2ec', -8);
+  label('yeni rutin', '#DCEEE2', -8);
   sticker(IMG.charErkek, 1.05, -6, true);
   spark(0.28);
-  label('sabitle', '#f8c4a1', 4);
+  label('sürdür', '#f8c4a1', 4);
   word('ve'); word('doksan', true); word('gün'); word('sonra'); word('farkı'); word('kendin', true); word('gör.');
-  label('yeniden ölç', '#9ad6bd', -6);
+  label('yeniden ölç', '#A7C8B1', -6);
   track.append(el('span', 'lp-tspace'));
 
   let S = null, offsets = [], trackW = 0;

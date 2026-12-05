@@ -25,10 +25,19 @@ Gereksinimler: Android Studio (JBR Java'sı yeter), SDK Platform 35+. `JAVA_HOME
 boşsa betik Android Studio JBR'ını ve `%LOCALAPPDATA%\Android\Sdk`'yı kullanır.
 
 ```bat
+REM test/önizleme APK (önizleme kilidi açık)
 npm run build
 npx cap sync android
 scripts\build-apk.bat
+
+REM MAĞAZA sürümü — önizleme kilidi kodda yok, premium yalnız Billing'den
+npm run build:store
+npx cap sync android
+scripts\build-apk.bat release
 ```
+
+> ⚠️ Play'e yüklenecek AAB **mutlaka** `npm run build:store` ile hazırlanır.
+> Düz `npm run build` önizleme kilidini içerir; mağazaya giderse premium ücretsiz açılabilir.
 
 Çıktı: proje kökünde `axiom-debug.apk`.
 

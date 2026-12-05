@@ -3,7 +3,7 @@
  * Higgsfield sarmal görseli yavaşça yaklaşır → AXIOM harfleri belirir → zemin açılır.
  * Dokununca geçer. Reduced-motion / no-fx ve açılış sayfasında gösterilmez.
  */
-import { ART, withArt } from './art.js';
+import { ART, LOOP, withArt } from './art.js';
 
 const KEY = 'axiom.splash.seen';
 
@@ -18,7 +18,7 @@ export function showSplash({ onboarded }) {
   if (!shouldShowSplash({ onboarded, reduced, seen })) return;
   try { sessionStorage.setItem(KEY, '1'); } catch { /* sessiz */ }
 
-  const wrap = withArt(document.createElement('div'), ART.splash, 'center 46%');
+  const wrap = withArt(document.createElement('div'), ART.splash, 'center 46%', LOOP.splash);
   wrap.classList.add('ax-splash');
   wrap.setAttribute('aria-hidden', 'true');
   const word = document.createElement('div');

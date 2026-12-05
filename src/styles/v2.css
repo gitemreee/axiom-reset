@@ -292,6 +292,8 @@ body[data-no-fx] .onb-dot,body[data-no-fx] .onb-field-path,body[data-no-fx] .onb
 .ax-art::before,.ax-art::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none}
 .ax-art::before{background:var(--art) var(--art-pos,center)/cover no-repeat;animation:ax-art-in 1.1s var(--ax-ease-out) both}
 .ax-art::after{background:linear-gradient(180deg,rgba(11,29,22,.1) 0%,rgba(11,29,22,0) 30%,rgba(11,29,22,.55) 66%,rgba(11,29,22,.92) 100%)}
+.ax-art-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1;pointer-events:none;opacity:0;transition:opacity .9s ease}
+.ax-art-video.on{opacity:1}
 @keyframes ax-art-in{from{opacity:0;transform:scale(1.06)}to{opacity:1;transform:none}}
 .onb-banner{position:relative;height:150px;border-radius:24px;box-shadow:0 14px 30px rgba(15,23,19,.18)}
 .onb-banner::after{background:linear-gradient(180deg,rgba(11,29,22,0) 55%,rgba(11,29,22,.35))}

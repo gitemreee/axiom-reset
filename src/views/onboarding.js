@@ -13,7 +13,7 @@ import { store } from '../app/store.js';
 import { IMG, characterSrc } from '../ui/character.js';
 import { DISCLAIMERS, NEEDS } from '../content/strings.js';
 import { neural } from '../ui/visuals.js';
-import { ART, withArt } from '../ui/art.js';
+import { ART, LOOP, withArt } from '../ui/art.js';
 
 export const GOALS = [
   ['sakin', 'Daha sakin'], ['enerji', 'Daha enerjik'], ['odak', 'Daha odaklı'],
@@ -108,9 +108,9 @@ export function onboardingView({ app, navigate }) {
     field.classList.toggle('aligned', !!aligned);
   }
 
-  function introShell(kicker, title, sub, next, art) {
+  function introShell(kicker, title, sub, next, key) {
     rail.hidden = true; stepLabel.hidden = true;
-    const box = withArt(el('section', 'onb-intro'), art);
+    const box = withArt(el('section', 'onb-intro'), ART[key], 'center', LOOP[key]);
     const skip = btn('onb-skip', 'Atla', () => stepNeed());
     const tx = el('div', 'onb-intro-tx');
     tx.append(el('span', 'ax-kicker', kicker), el('h1', 'onb-intro-title', title), el('p', '', sub));
@@ -123,12 +123,12 @@ export function onboardingView({ app, navigate }) {
     field.classList.add('instant');
     requestAnimationFrame(() => requestAnimationFrame(() => field.classList.remove('instant')));
     introShell('AXIOM RESET', 'Hayatın dağılmış olabilir.',
-      'Odak dağınık, rutin düzensiz, enerji günün ortasında bitiyor. Hedefin var; sistemin yok.', intro2, ART.onb1);
+      'Odak dağınık, rutin düzensiz, enerji günün ortasında bitiyor. Hedefin var; sistemin yok.', intro2, 'onb1');
     placeDots(false);
   }
   function intro2() {
     introShell('KIRILMA', 'Reset mümkün.',
-      'Büyük kararlar değil; küçük, doğru ve sürdürülebilir adımlar. İlerlemen her gün görünür olur.', intro3, ART.onb2);
+      'Büyük kararlar değil; küçük, doğru ve sürdürülebilir adımlar. İlerlemen her gün görünür olur.', intro3, 'onb2');
     placeDots(false);
     requestAnimationFrame(() => requestAnimationFrame(() => placeDots(true)));
   }
@@ -146,7 +146,7 @@ export function onboardingView({ app, navigate }) {
       grid.append(c);
     });
     const go = btn('btn btn-primary btn-block', 'Sistemimi kur', () => stepNeed());
-    const banner = withArt(el('div', 'onb-banner'), ART.onb3, 'center 42%');
+    const banner = withArt(el('div', 'onb-banner'), ART.onb3, 'center 42%', LOOP.onb3);
     swap(btn('onb-skip light', 'Atla', () => stepNeed()), banner, h, p, grid, go);
   }
 
@@ -213,7 +213,7 @@ export function onboardingView({ app, navigate }) {
   /* 4 — Başla: ad + karakter + AXI */
   function stepStart() {
     setP(4, 'Başla');
-    const hero = withArt(el('div', 'onb-hero'), ART.onb4, 'center 22%');
+    const hero = withArt(el('div', 'onb-hero'), ART.onb4, 'center 22%', LOOP.onb4);
     const net = neural({ size: 120, label: 'AXI — sembolik nöral ağ' });
     hero.append(net.el);
     const h = el('h1', 'onb-title', 'AXI ile başla');

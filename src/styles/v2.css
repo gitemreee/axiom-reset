@@ -1,0 +1,168 @@
+/* AXIOM 2.0 — tasarım sistemi katmanı (main.css'ten sonra yüklenir).
+   Token'lar · tipografi ölçeği · motion · grafikler · pano / program / ilerleme / AXI bileşenleri.
+   Tüm hareketler reduced-motion ve [data-no-fx] ile kapanır. */
+
+:root{
+  --ax-g1:#2B7A57; --ax-g2:#3E9B6A; --ax-mint:#7ED6C1; --ax-forest:#1D4E3B;
+  --ax-glow:rgba(62,155,106,.35);
+  --ax-card:var(--surface); --ax-hair:var(--line);
+  --ax-t-hero:32px; --ax-t-sec:23px; --ax-t-card:18px; --ax-t-body:15.5px; --ax-t-cap:12.5px; --ax-t-num:30px;
+  --ax-dur-1:180ms; --ax-dur-2:420ms; --ax-dur-3:900ms;
+  --ax-ease-out:cubic-bezier(.16,1,.3,1);
+}
+
+/* ---------- tipografi ölçeği (brif §4.2) ---------- */
+.ax-hero{font:600 clamp(28px,7.6vw,var(--ax-t-hero))/1.15 var(--font-head);letter-spacing:-.025em}
+.ax-sec{font:600 var(--ax-t-sec)/1.2 var(--font-head);letter-spacing:-.02em}
+.ax-h{font:600 var(--ax-t-card)/1.3 var(--font-head);letter-spacing:-.01em}
+.ax-body{font-size:var(--ax-t-body);line-height:1.6;color:var(--ink-soft)}
+.ax-cap{font-size:var(--ax-t-cap);font-weight:500;color:var(--ink-soft)}
+.ax-num{font:700 var(--ax-t-num)/1 var(--font-head);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.ax-kicker{font-size:11.5px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--g-700)}
+
+/* ---------- motion (brif §6) ---------- */
+.ax-rise{animation:ax-rise var(--ax-dur-2) var(--ax-ease-out) both;animation-delay:calc(var(--i,0) * 70ms)}
+@keyframes ax-rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.ax-fade{animation:ax-fade var(--ax-dur-2) ease-out both;animation-delay:calc(var(--i,0) * 70ms)}
+@keyframes ax-fade{from{opacity:0}}
+
+/* ---------- kart sistemi ---------- */
+.ax-card{background:var(--ax-card);border:1px solid var(--ax-hair);border-radius:24px;padding:20px;
+  box-shadow:0 1px 2px rgba(16,24,20,.04),0 10px 30px rgba(16,24,20,.05)}
+.ax-card.tight{padding:16px}
+.ax-card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.ax-chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:5px 10px;
+  border-radius:999px;background:var(--g-100);color:var(--g-800)}
+.ax-chip.up::before,.ax-chip.steady::before,.ax-chip.down::before,.ax-chip.start::before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor}
+.ax-chip.down{background:var(--o-100);color:var(--o-700)}
+.ax-link{display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:14px;color:var(--g-800);background:none;padding:6px 0}
+.ax-link svg{width:16px;height:16px}
+
+/* ---------- hero durum kartı (koyu orman) ---------- */
+.ax-status{position:relative;overflow:hidden;border-radius:28px;padding:22px 20px;color:#F4F7F2;
+  background:radial-gradient(120% 90% at 100% 0%,#2f7a59 0%,#1D4E3B 55%,#15372a 100%);
+  box-shadow:0 18px 40px rgba(29,78,59,.28)}
+.ax-status .ax-helix{position:absolute;inset:auto 0 0 0;opacity:.55;pointer-events:none}
+.ax-status-row{position:relative;display:flex;align-items:center;gap:18px}
+.ax-status .ax-kicker{color:#A7C8B1}
+.ax-status h2{font:600 22px/1.2 var(--font-head);letter-spacing:-.02em;margin:6px 0 4px}
+.ax-status p{color:#C9D8CF;font-size:14px;line-height:1.5}
+.ax-status .ax-chip{background:rgba(255,255,255,.12);color:#DCEEE2}
+.ax-status .ax-ring-track{stroke:rgba(255,255,255,.14)}
+.ax-status .ax-ring-center b{color:#fff}
+.ax-status .ax-ring-center small{color:#A7C8B1}
+.ax-status{--ax-g1:#84D3A1;--ax-g2:#DCEEE2}
+
+/* ---------- halka ---------- */
+.ax-ring{position:relative;width:var(--size);height:var(--size);flex-shrink:0}
+.ax-ring-svg{width:100%;height:100%;display:block}
+.ax-ring-track{stroke:var(--surface-2)}
+.ax-ring-arc{stroke-dashoffset:var(--off);animation:ax-sweep var(--ax-dur-3) var(--ax-ease-out) both}
+@keyframes ax-sweep{from{stroke-dashoffset:var(--c)}to{stroke-dashoffset:var(--off)}}
+.ax-ring-center{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.ax-ring-center b{font:700 26px/1 var(--font-head);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.ax-ring-center small{font-size:11px;font-weight:600;color:var(--ink-soft);margin-top:4px;letter-spacing:.04em}
+
+/* ---------- çizgi / çubuk / radar ---------- */
+.ax-line,.ax-bars,.ax-radar,.ax-dna,.ax-journey{width:100%;height:auto;display:block;overflow:visible}
+.ax-grid{stroke:var(--ax-hair);stroke-width:1}
+.ax-stroke{fill:none;stroke:var(--ax-g1);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;
+  stroke-dasharray:1;stroke-dashoffset:0;animation:ax-draw var(--ax-dur-3) var(--ax-ease-out) both;
+  filter:drop-shadow(0 3px 6px var(--ax-glow))}
+@keyframes ax-draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.ax-area{animation:ax-fade var(--ax-dur-3) ease-out .25s both}
+.ax-dot{fill:var(--ax-card);stroke:var(--ax-g1);stroke-width:2}
+.ax-dot.last{fill:var(--ax-g1);stroke:var(--ax-card);stroke-width:2.5}
+.ax-axis{font:500 10.5px var(--font-body);fill:var(--ink-soft)}
+.ax-bar{transform-box:fill-box;transform-origin:bottom;animation:ax-grow var(--ax-dur-2) var(--ax-ease-out) both;
+  animation-delay:calc(var(--i,0) * 18ms)}
+@keyframes ax-grow{from{transform:scaleY(0)}}
+.ax-bar.done{fill:var(--ax-g1)} .ax-bar.part{fill:var(--g-300)} .ax-bar.zero{fill:var(--surface-2)} .ax-bar.none{fill:var(--ax-hair)}
+.ax-radar-grid{fill:none;stroke:var(--ax-hair)}
+.ax-radar-base{fill:none;stroke:var(--ink-soft);stroke-width:1.4;stroke-dasharray:4 4;opacity:.7}
+.ax-radar-now{fill:var(--ax-glow);stroke:var(--ax-g1);stroke-width:2.2;animation:ax-pop var(--ax-dur-3) var(--ax-ease-out) both}
+@keyframes ax-pop{from{transform:scale(.6);opacity:0}}
+.ax-radar-label{font:600 11.5px var(--font-body);fill:var(--ink)}
+
+/* ---------- DNA merdiveni ---------- */
+.ax-dna-strand{fill:none;stroke:var(--ax-g1);stroke-width:1.6;opacity:calc(.25 + var(--glow,.3) * .6)}
+.ax-dna-strand.b{stroke:var(--ax-mint)}
+.ax-rung{stroke-width:2.2;stroke-linecap:round;animation:ax-fade var(--ax-dur-2) ease-out both;animation-delay:calc(var(--i,0) * 6ms)}
+.ax-rung.done{stroke:var(--ax-g1);filter:drop-shadow(0 0 3px var(--ax-glow))}
+.ax-rung.partial{stroke:var(--g-300)}
+.ax-rung.today{stroke:var(--ax-mint);stroke-dasharray:2 2}
+.ax-rung.none{stroke:var(--o-300)}
+.ax-rung.future{stroke:var(--ax-hair)}
+.ax-node{fill:var(--ax-g1)} .ax-node.today{fill:var(--ax-mint);animation:ax-pulse 2.4s ease-in-out infinite}
+@keyframes ax-pulse{0%,100%{opacity:1}50%{opacity:.35}}
+
+/* ---------- yolculuk çizgisi ---------- */
+.ax-jr-ghost{fill:none;stroke:var(--ax-hair);stroke-width:3;stroke-dasharray:2 6;stroke-linecap:round}
+.ax-jr-lit{fill:none;stroke:var(--ax-g1);stroke-width:3.4;stroke-linecap:round;stroke-dasharray:var(--p) 1;
+  animation:ax-lit var(--ax-dur-3) var(--ax-ease-out) both;filter:drop-shadow(0 2px 6px var(--ax-glow))}
+@keyframes ax-lit{from{stroke-dasharray:0 1}}
+.ax-jr-halo{fill:var(--surface-2)} .ax-jr-core{fill:var(--ax-hair)}
+.ax-jr-node.on .ax-jr-halo{fill:var(--g-100)} .ax-jr-node.on .ax-jr-core{fill:var(--ax-g1)}
+.ax-jr-node.final .ax-jr-halo{fill:var(--g-100);animation:ax-pulse 3s ease-in-out infinite}
+.ax-jr-node.final .ax-jr-core{fill:var(--ax-g2)}
+.ax-jr-label{font:600 10.5px var(--font-body);fill:var(--ink-soft)}
+.ax-jr-node.on .ax-jr-label{fill:var(--g-800)}
+.ax-jr-you{fill:var(--ax-card);stroke:var(--ax-g1);stroke-width:3}
+.ax-jr-you-halo{fill:var(--ax-glow);animation:ax-pulse 2s ease-in-out infinite}
+
+/* ---------- nöral ağ ---------- */
+.ax-neural{display:block;height:auto}
+.ax-nl{stroke:var(--ax-g1);stroke-width:.6;opacity:.28;transition:opacity .5s}
+.ax-nn{fill:var(--ax-g1);animation:ax-node 3.6s ease-in-out infinite;animation-delay:calc(var(--i) * -.37s)}
+@keyframes ax-node{0%,100%{opacity:.45}50%{opacity:1}}
+.ax-neural.glow .ax-nl{opacity:.9;stroke:var(--ax-mint)}
+.ax-neural.glow .ax-nn{fill:var(--ax-mint)}
+
+/* ---------- pano ---------- */
+.ax-greet{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding-top:4px}
+.ax-greet p{margin-top:6px}
+.ax-stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+@media (min-width:560px){.ax-stats{grid-template-columns:repeat(4,1fr)}}
+.ax-stat{background:var(--ax-card);border:1px solid var(--ax-hair);border-radius:18px;padding:14px}
+.ax-stat .ax-num{font-size:24px;display:block;margin:6px 0 2px}
+.ax-focus h3{margin:6px 0 6px}
+.ax-focus-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.ax-focus-actions .btn{flex:1;min-width:120px}
+.ax-focus.done{border-color:var(--g-300);background:linear-gradient(180deg,var(--g-50),var(--ax-card))}
+.ax-mini2{display:flex;gap:10px;align-items:flex-start;margin-top:12px;padding:12px;border-radius:14px;background:var(--surface-2)}
+.ax-mini2 svg{flex-shrink:0;color:var(--g-700);margin-top:1px}
+.ax-insight{display:flex;gap:14px;align-items:center}
+.ax-insight .ax-neural{width:84px;flex-shrink:0}
+.ax-muted-note{font-size:12px;color:var(--ink-soft);margin-top:8px}
+
+/* ---------- program ---------- */
+.ax-seg{display:grid;grid-template-columns:1fr 1fr;padding:4px;border-radius:14px;background:var(--surface-2);gap:4px}
+.ax-seg button{min-height:42px;border-radius:11px;font:600 14px var(--font-head);color:var(--ink-soft)}
+.ax-seg button[aria-pressed=true]{background:var(--ax-card);color:var(--ink);box-shadow:0 1px 3px rgba(16,24,20,.1)}
+.ax-day{display:grid;gap:12px}
+.ax-day-num{display:flex;align-items:baseline;gap:8px}
+.ax-day-num .ax-num{font-size:44px}
+.ax-why{border-left:3px solid var(--g-300);padding:4px 0 4px 12px}
+.ax-states{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.ax-states button{min-height:48px;border-radius:14px;border:1.5px solid var(--ax-hair);background:var(--ax-card);
+  font:600 13.5px var(--font-head);color:var(--ink);transition:border-color var(--ax-dur-1),background var(--ax-dur-1)}
+.ax-states button[aria-pressed=true]{border-color:var(--g-700);background:var(--g-50);color:var(--g-800)}
+.ax-states button.later[aria-pressed=true]{border-color:var(--o-500);background:var(--o-100);color:var(--o-700)}
+.ax-upcoming{display:grid;gap:2px}
+.ax-up{display:grid;grid-template-columns:54px 1fr;gap:12px;padding:12px 0;border-top:1px solid var(--ax-hair)}
+.ax-up:first-child{border-top:0}
+.ax-up b{font:600 13px var(--font-head);color:var(--g-800)}
+.ax-up small{display:block;color:var(--ink-soft);font-size:12px}
+.ax-up p{font-size:14px;line-height:1.5}
+.ax-week{display:flex;gap:12px;align-items:center}
+.ax-week .ax-num{font-size:22px;color:var(--g-700)}
+
+/* ---------- hareketsiz mod ---------- */
+@media (prefers-reduced-motion: reduce){
+  .ax-rise,.ax-fade,.ax-ring-arc,.ax-stroke,.ax-area,.ax-bar,.ax-radar-now,.ax-rung,.ax-jr-lit,.ax-node.today,
+  .ax-jr-node.final .ax-jr-halo,.ax-jr-you-halo,.ax-nn{animation:none!important}
+}
+body[data-no-fx] .ax-rise,body[data-no-fx] .ax-fade,body[data-no-fx] .ax-ring-arc,body[data-no-fx] .ax-stroke,
+body[data-no-fx] .ax-area,body[data-no-fx] .ax-bar,body[data-no-fx] .ax-radar-now,body[data-no-fx] .ax-rung,
+body[data-no-fx] .ax-jr-lit,body[data-no-fx] .ax-node.today,body[data-no-fx] .ax-jr-node.final .ax-jr-halo,
+body[data-no-fx] .ax-jr-you-halo,body[data-no-fx] .ax-nn{animation:none!important}

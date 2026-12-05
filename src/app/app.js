@@ -19,13 +19,19 @@ export function getThreads() { return null; }
 
 function navItems() {
   return [
-    { path: '/bugun', label: 'Bugün', ic: 'sun' },
-    { path: '/program90', label: '90 Gün', ic: 'map' },
-    { path: '/protokol', label: '21 Gün', ic: 'spark' },
-    { path: '/plan', label: 'Planım', ic: 'data' },
-    { path: '/daha', label: 'Profil', ic: 'layers' }
+    { path: '/bugun', label: 'Bugün', ic: 'home' },
+    { path: '/program', label: 'Program', ic: 'route' },
+    { path: '/ilerleme', label: 'İlerleme', ic: 'chart' },
+    { path: '/axi', label: 'AXI', ic: 'chat' },
+    { path: '/daha', label: 'Profil', ic: 'user' }
   ];
 }
+
+/* Alt sayfalar hangi sekmenin altında sayılır */
+const NAV_GROUP = {
+  '/program': ['/program90', '/protokol', '/plan', '/yolculuk', '/kesif'],
+  '/daha': ['/oyun', '/alan', '/veri', '/nefes', '/azalt', '/karakter', '/premium']
+};
 
 function buildNav(activePath) {
   const nav = el('nav', 'navbar');
@@ -33,9 +39,7 @@ function buildNav(activePath) {
   for (const it of navItems()) {
     const b = btn('', '', () => navigate(it.path));
     b.append(icon(it.ic), el('span', '', it.label));
-    if (activePath === it.path ||
-      (it.path === '/daha' && ['/oyun', '/alan', '/veri', '/nefes', '/axi', '/azalt'].includes(activePath)) ||
-      (it.path === '/program90' && ['/kesif', '/yolculuk'].includes(activePath))) {
+    if (activePath === it.path || (NAV_GROUP[it.path] || []).includes(activePath)) {
       b.setAttribute('aria-current', 'page');
     }
     nav.append(b);
@@ -53,7 +57,7 @@ export function buildTopbar() {
 }
 
 /** Sahne kur — tema her zaman açık; mode parametresi geriye dönük yok sayılır. */
-export function makeScene({ nav = true, wide = false, activePath = '', fab = true } = {}) {
+export function makeScene({ nav = true, wide = false, activePath = '', fab = false } = {}) {
   const scene = el('div', 'scene light');
   const body = el('main', 'scene-body' + (wide ? ' wide' : ''));
   body.id = 'main';

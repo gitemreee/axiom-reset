@@ -1,6 +1,7 @@
 /** AXIOM × RESET — giriş noktası. */
 import './styles/fonts.css';
 import './styles/main.css';
+import './styles/v2.css';
 import { boot, registerRoute } from './app/app.js';
 import { store } from './app/store.js';
 import { onboardingView } from './views/onboarding.js';
@@ -20,6 +21,7 @@ import { program90View } from './views/program90.js';
 import { characterView } from './views/character.js';
 import { paywallView } from './views/paywall.js';
 import { privacyView, termsView } from './views/legal.js';
+import { programView } from './views/program.js';
 import { isNative, initNative } from './app/native.js';
 
 registerRoute('/', store.ui.onboarded ? todayView : landingView);
@@ -43,6 +45,7 @@ registerRoute('/karakter', characterView);
 registerRoute('/premium', paywallView);
 registerRoute('/gizlilik', privacyView);
 registerRoute('/kosullar', termsView);
+registerRoute('/program', programView);
 
 boot(store.ui.onboarded ? '/bugun' : '/');
 

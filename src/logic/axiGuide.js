@@ -9,15 +9,17 @@ import { MENTOR_TOPICS, DISCLAIMERS } from '../content/strings.js';
 
 export const QUICK = [
   { key: 'plan', label: 'Bugünü planla' },
-  { key: 'motiv', label: 'Motivasyonumu toparla' },
-  { key: 'update', label: 'Programı bana göre güncelle' },
-  { key: 'week', label: 'Bu hafta analiz et' }
+  { key: 'week', label: 'Bu hafta analiz et' },
+  { key: 'motiv', label: 'Beni toparla' },
+  { key: 'update', label: 'Planı bana göre güncelle' },
+  { key: 'simplify', label: 'Hedefimi sadeleştir' }
 ];
 
 const KEYWORDS = {
   plan: ['planla', 'plan yap', 'bugün ne', 'ne yapmalı', 'nereden başla'],
   motiv: ['motivasyon', 'isteksiz', 'moral', 'hevesim', 'canım istemiyor', 'enerjim yok', 'bıktım'],
   update: ['güncelle', 'değiştir', 'programı', 'zor geliyor', 'çok zor', 'kolaylaştır'],
+  simplify: ['sadeleştir', 'basitleştir', 'hedefim net değil', 'kafam karışık'],
   week: ['hafta', 'analiz', 'rapor', 'nasıl gidiyor', 'ilerleme'],
   odak: ['odak', 'dikkat', 'konsantr', 'dağınık'],
   birakma: ['bırakıyorum', 'yarım', 'devam edemiyorum', 'sürdüremiyorum'],
@@ -45,7 +47,7 @@ export function axiIntent(text) {
 }
 
 /**
- * Niyet + bağlam → yanıt. ctx: { name, day, phaseLabel, core:{full,mini}, subtraction,
+ * Niyet + bağlam → yanıt. ctx: { name, goal, day, phaseLabel, core:{full,mini}, subtraction,
  * insight:{lines,focus,energy,evening,momentum:{score,label,trend}}, motivations:[], finished }
  * Dönüş: { text, lines?, suggest?, link?:{label, path} }
  */
@@ -89,6 +91,18 @@ export function axiReply(intent, ctx = {}) {
         text: 'Rehber modda planını kendim yeniden yazmıyorum; işaretlerine bakarak şu ayarları öneriyorum:',
         lines,
         link: ctx.finished ? { label: 'Yeniden ölç', path: '/kesif' } : { label: 'Programı aç', path: '/program' }
+      };
+    }
+    case 'simplify': {
+      const g = String(ctx.goal || '').trim();
+      return {
+        text: 'Hedefi küçültmek vazgeçmek değil; ona giden yolu görünür yapmaktır.',
+        lines: [
+          g ? `Yönün: “${g.length > 120 ? g.slice(0, 117) + '…' : g}”` : 'Yönünü tek cümleye indir: “90 gün sonra tek bir şey değişmiş olsa, şu olsun: …”',
+          `Bu hafta yalnızca şuna bak: ${full}.`,
+          'Diğer hedefler silinmez; bekleme listesine alınır.'
+        ],
+        suggest: mini
       };
     }
     case 'week':

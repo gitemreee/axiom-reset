@@ -1,5 +1,6 @@
 /**
- * Giriş akışı — AXIOM 2.0 (brif §7.6): dört kısa, görsel adım.
+ * Giriş akışı — sinematik ön sahneler (dağınık → reset mümkün → AXIOM nedir) +
+ * dört kısa, görsel adım.
  *   1 Durum  — şu an en çok neye ihtiyacın var? (NEEDS)
  *   2 Hedef  — 90 gün sonra nasıl hissetmek istersin?
  *   3 Yol    — önerilen program (RESET 90 / RESET 21), dürüst karşılaştırma
@@ -13,9 +14,18 @@ import { IMG, characterSrc } from '../ui/character.js';
 import { DISCLAIMERS, NEEDS } from '../content/strings.js';
 import { helix, neural } from '../ui/visuals.js';
 
-const GOALS = [
+export const GOALS = [
   ['sakin', 'Daha sakin'], ['enerji', 'Daha enerjik'], ['odak', 'Daha odaklı'],
   ['duzen', 'Daha düzenli'], ['yakin', 'Kendime daha yakın']
+];
+
+const PILLARS = [
+  ['spark', 'Zihin', 'Gürültüyü azaltır, düşünceye yer açar.'],
+  ['route', 'Rutin', 'Küçük adımları günlük ritmine bağlar.'],
+  ['sun', 'Enerji', 'Seni yoran şeyleri görünür kılar.'],
+  ['compass', 'Odak', 'Her gün tek bir ana odak.'],
+  ['user', 'Kimlik', 'Her tamamlanan gün, olmak istediğin kişinin kanıtı.'],
+  ['map', 'Yön', '90 gün sonra nerede olmak istediğini netleştirir.']
 ];
 
 /** Duruma göre önerilen program: başlangıç/nefes ihtiyacı → 21 gün; diğerleri → 90 gün. */
@@ -59,9 +69,89 @@ export function onboardingView({ app, navigate }) {
     return b;
   };
 
+  /* 0 — Sinematik giriş: dağınık → hizalı → AXIOM nedir (brif: giriş · kırılma · tanıtım) */
+  const NS = 'http://www.w3.org/2000/svg';
+  const field = document.createElementNS(NS, 'svg');
+  field.setAttribute('viewBox', '0 0 320 220');
+  field.setAttribute('class', 'onb-field');
+  field.setAttribute('role', 'img');
+  field.setAttribute('aria-label', 'Dağınık noktalar tek bir yükselen çizgide toplanıyor — sembolik görsel');
+  const path = document.createElementNS(NS, 'path');
+  const pathD = 'M20 190 C 110 186, 170 120, 300 30';
+  path.setAttribute('d', pathD);
+  path.setAttribute('class', 'onb-field-path');
+  path.setAttribute('pathLength', '1');
+  field.append(path);
+  const N = 30;
+  let seed = 7;
+  const rnd = () => { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; };
+  const dots = Array.from({ length: N }, (_, i) => {
+    const c = document.createElementNS(NS, 'circle');
+    c.setAttribute('r', i === N - 1 ? 5 : 2.2 + rnd() * 1.6);
+    c.setAttribute('class', 'onb-dot' + (i === N - 1 ? ' end' : ''));
+    c.style.setProperty('--dx', (rnd() * 16 - 8).toFixed(1) + 'px');
+    c.style.setProperty('--dy', (rnd() * 16 - 8).toFixed(1) + 'px');
+    c.style.setProperty('--dd', (3 + rnd() * 3).toFixed(2) + 's');
+    field.append(c);
+    return { c, chaos: [20 + rnd() * 280, 20 + rnd() * 180] };
+  });
+  function placeDots(aligned) {
+    let len = 0;
+    try { len = path.getTotalLength(); } catch { len = 0; }
+    dots.forEach(({ c, chaos }, i) => {
+      let x = chaos[0], y = chaos[1];
+      if (aligned && len) { const p = path.getPointAtLength((len * i) / (N - 1)); x = p.x; y = p.y; }
+      c.style.transitionDelay = aligned ? (i * 35) + 'ms' : '0ms';
+      c.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
+    });
+    field.classList.toggle('aligned', !!aligned);
+  }
+
+  function introShell(kicker, title, sub, next, nextLabel = 'Devam') {
+    rail.hidden = true; stepLabel.hidden = true;
+    const box = el('section', 'onb-intro');
+    const skip = btn('onb-skip', 'Atla', () => stepNeed());
+    const tx = el('div', 'onb-intro-tx');
+    tx.append(el('span', 'ax-kicker', kicker), el('h1', 'onb-intro-title', title), el('p', '', sub));
+    box.append(skip, field, tx);
+    const go = btn('btn btn-primary btn-block', nextLabel, next);
+    swap(box, go);
+  }
+
+  function intro1() {
+    field.classList.add('instant');
+    requestAnimationFrame(() => requestAnimationFrame(() => field.classList.remove('instant')));
+    introShell('AXIOM RESET', 'Hayatın dağılmış olabilir.',
+      'Odak dağınık, rutin düzensiz, enerji günün ortasında bitiyor. Hedefin var; sistemin yok.', intro2);
+    placeDots(false);
+  }
+  function intro2() {
+    introShell('KIRILMA', 'Reset mümkün.',
+      'Büyük kararlar değil; küçük, doğru ve sürdürülebilir adımlar. İlerlemen her gün görünür olur.', intro3);
+    placeDots(false);
+    requestAnimationFrame(() => requestAnimationFrame(() => placeDots(true)));
+  }
+  function intro3() {
+    rail.hidden = true; stepLabel.hidden = true;
+    const h = el('h1', 'onb-title', 'AXIOM bir sistem.');
+    const p = el('p', 'onb-sub', 'Seni motive etmeye çalışmaz. Zihnini, alışkanlıklarını ve yönünü birlikte yeniden kurar. AXI bu yolda rehberin.');
+    const grid = el('div', 'onb-pillars');
+    PILLARS.forEach(([ic, t, d], i) => {
+      const c = el('article', 'onb-pillar');
+      c.style.setProperty('--i', i);
+      const ib = el('span', 'onb-opt-ic');
+      ib.append(icon(ic, 18));
+      c.append(ib, el('strong', '', t), el('small', '', d));
+      grid.append(c);
+    });
+    const go = btn('btn btn-primary btn-block', 'Sistemimi kur', () => stepNeed());
+    swap(btn('onb-skip light', 'Atla', () => stepNeed()), h, p, grid, go);
+  }
+
   /* 1 — Durum */
   function stepNeed() {
     setP(1, 'Durum');
+    rail.hidden = false; stepLabel.hidden = false;
     const h = el('h1', 'onb-title', 'Şu an en çok neye ihtiyacın var?');
     const p = el('p', 'onb-sub', 'Doğru ya da yanlış cevap yok. Bugünkü hâlin yeter.');
     const list = el('div', 'onb-options');
@@ -166,7 +256,7 @@ export function onboardingView({ app, navigate }) {
     navigate(path);
   }
 
-  stepNeed();
+  intro1();
   return () => cleanups.forEach((f) => f());
 }
 

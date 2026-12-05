@@ -31,7 +31,7 @@ export const FIELD_KEYS = [
 ];
 
 /** Günlük kayıttaki boolean bayraklar (prototipteki axNormalize listesi). */
-export const LOG_FLAGS = ["morning", "subtract", "core", "care", "evening", "evidence", "mini"];
+export const LOG_FLAGS = ["morning", "subtract", "core", "care", "evening", "evidence", "mini", "postponed"];
 
 /** Metin güvenliği (prototipteki axText): string değilse '', fazlası kırpılır. */
 export function axText(v, n = 4000) {

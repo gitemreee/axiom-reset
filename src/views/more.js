@@ -9,7 +9,8 @@ import { applyTheme } from '../app/theme.js';
 import { exportEnvelope, parseImportFile } from '../state/storage.js';
 import { detectAndMigrate, describeImport } from '../state/migrate.js';
 import { localDay } from '../logic/journey.js';
-import { DISCLAIMERS } from '../content/strings.js';
+import { DISCLAIMERS, NEEDS } from '../content/strings.js';
+import { GOALS } from './onboarding.js';
 import { isPremium, openPaywall } from '../logic/premium.js';
 import { isNative, syncDailyReminder } from '../app/native.js';
 
@@ -33,6 +34,24 @@ export function moreView({ app, navigate }) {
     prem.append(g, t);
   }
   stack.append(prem);
+
+  /* Hedeflerin — girişteki seçimler (yalnız kişiselleştirme) */
+  const onbSel = store.ui.onb || {};
+  if (onbSel.need || onbSel.goals?.length) {
+    const gc = el('article', 'ax-card tight ax-goals');
+    const head = el('div', 'ax-card-head');
+    head.append(el('h2', 'ax-h', 'Hedeflerin'), btn('ax-link', 'Değiştir', () => navigate('/hosgeldin')));
+    gc.append(head);
+    const need = NEEDS.find((n) => n.key === onbSel.need);
+    if (need) gc.append(el('p', 'ax-body', need.title));
+    const chips = el('div', 'onb-chips left');
+    for (const g of onbSel.goals || []) {
+      const lab = GOALS.find(([k]) => k === g)?.[1];
+      if (lab) chips.append(el('span', 'ax-chip', lab));
+    }
+    gc.append(chips);
+    stack.append(gc);
+  }
 
   const list = el('div', 'choice-list');
   const items = [

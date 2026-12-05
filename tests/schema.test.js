@@ -110,3 +110,12 @@ describe("axNormalize / newQuestId", () => {
     expect(a).not.toBe(b);
   });
 });
+
+describe("log bayrakları", () => {
+  it("ertelendi (postponed) yeniden yüklemede korunur", () => {
+    const s = blank();
+    s.axiom.logs[localDay()] = { postponed: true, core: false };
+    const n = normalize(s);
+    expect(n.axiom.logs[localDay()].postponed).toBe(true);
+  });
+});

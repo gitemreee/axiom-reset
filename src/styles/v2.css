@@ -248,6 +248,45 @@
 .onb-avlabel{text-align:center;margin-bottom:-8px}
 .onb-note{text-align:center}
 
+/* ---------- splash ---------- */
+.ax-splash{position:fixed;inset:0;z-index:200;display:grid;place-content:center;justify-items:center;gap:18px;
+  background:radial-gradient(90% 70% at 50% 45%,#1f5a43 0%,#123226 55%,#0b1d16 100%);color:#F4F7F2;
+  animation:ax-fade .5s ease-out both;transition:opacity .5s ease,transform .5s ease}
+.ax-splash.out{opacity:0;transform:scale(1.03);pointer-events:none}
+.ax-splash .ax-neural{--ax-g1:#DCEEE2;--ax-mint:#84D3A1;filter:drop-shadow(0 0 18px rgba(132,211,161,.55));
+  animation:ax-pop 1.1s var(--ax-ease-out) both}
+.ax-splash-word{display:flex;gap:.32em;font:700 34px/1 var(--font-head);letter-spacing:.06em}
+.ax-splash-word span{animation:ax-rise .7s var(--ax-ease-out) both;animation-delay:calc(.55s + var(--i) * 90ms)}
+.ax-splash-tag{font-size:14px;color:#A7C8B1;animation:ax-fade .8s ease-out 1.1s both}
+/* ---------- sinematik giriş ---------- */
+.onb-intro{position:relative;overflow:hidden;border-radius:28px;padding:22px 20px 26px;color:#F4F7F2;display:grid;gap:8px;
+  background:radial-gradient(110% 80% at 50% 0%,#1f5a43 0%,#143327 55%,#0b1d16 100%);min-height:min(560px,70dvh);align-content:space-between}
+.onb-skip{justify-self:end;font:600 13px var(--font-body);color:#A7C8B1;padding:6px 4px;min-height:32px}
+.onb-skip.light{color:var(--ink-soft);margin-bottom:-8px}
+.onb-field{width:100%;height:auto;display:block;overflow:visible}
+.onb-field-path{fill:none;stroke:#84D3A1;stroke-width:1.6;stroke-dasharray:1;stroke-dashoffset:1;opacity:0;
+  transition:stroke-dashoffset 1.6s var(--ax-ease-out) .4s,opacity .6s ease .4s;filter:drop-shadow(0 0 6px rgba(132,211,161,.6))}
+.onb-field.aligned .onb-field-path{stroke-dashoffset:0;opacity:.8}
+.onb-dot{fill:#A7C8B1;opacity:.45;transition:transform 1.4s var(--ax-ease-out),opacity 1s ease,fill 1s ease}
+.onb-field:not(.aligned) .onb-dot{animation:onb-drift var(--dd,4s) ease-in-out infinite alternate}
+@keyframes onb-drift{to{translate:var(--dx) var(--dy)}}
+.onb-field.aligned .onb-dot{opacity:.95;fill:#DCEEE2}
+.onb-dot.end{fill:#84D3A1;opacity:.6}
+.onb-field.aligned .onb-dot.end{fill:#84D3A1;opacity:1;filter:drop-shadow(0 0 8px #84D3A1)}
+.onb-intro-tx{display:grid;gap:10px}
+.onb-intro-tx .ax-kicker{color:#A7C8B1}
+.onb-intro-title{font:700 clamp(30px,8.4vw,40px)/1.08 var(--font-head);letter-spacing:-.03em;color:#fff}
+.onb-intro-tx p{color:#C9D8CF;font-size:15.5px;line-height:1.6}
+.onb-pillars{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.onb-pillar{display:grid;gap:6px;align-content:start;padding:14px;border-radius:20px;background:var(--ax-card);border:1px solid var(--ax-hair);
+  animation:ax-rise var(--ax-dur-2) var(--ax-ease-out) both;animation-delay:calc(var(--i,0) * 70ms)}
+.onb-pillar strong{font:600 15.5px var(--font-head)}
+.onb-pillar small{font-size:13px;line-height:1.45;color:var(--ink-soft)}
+@media (prefers-reduced-motion: reduce){.onb-dot,.onb-field-path,.onb-pillar{animation:none!important;transition:none!important}}
+body[data-no-fx] .onb-dot,body[data-no-fx] .onb-field-path,body[data-no-fx] .onb-pillar{animation:none!important;transition:none!important}
+.onb-field.instant .onb-dot{transition:none!important}
+.onb-chips.left{justify-content:flex-start;gap:6px}
+.ax-goals .ax-body{margin:-4px 0 10px;color:var(--ink)}
 /* ---------- hareketsiz mod ---------- */
 @media (prefers-reduced-motion: reduce){
   .ax-rise,.ax-fade,.ax-ring-arc,.ax-stroke,.ax-area,.ax-bar,.ax-radar-now,.ax-rung,.ax-jr-lit,.ax-node.today,

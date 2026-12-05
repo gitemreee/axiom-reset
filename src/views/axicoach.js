@@ -42,6 +42,7 @@ function buildContext(a) {
     today, plan, pos, logs, insight,
     ctx: {
       name: a.name || '',
+      goal: a.goal || '',
       day: pos?.day || 0,
       finished: !!pos?.finished,
       core: { full: plan?.core?.actionFull, mini: plan?.core?.actionMini },

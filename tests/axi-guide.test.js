@@ -46,7 +46,12 @@ describe('AXI rehber modu — yanıt', () => {
     expect(r.text).toMatch(/yeniden yazmıyorum/);
     expect(r.lines.length).toBe(3);
   });
-  it('dört hızlı konu tanımlı', () => {
-    expect(QUICK.map((q) => q.key)).toEqual(['plan', 'motiv', 'update', 'week']);
+  it('sadeleştirme kullanıcının kendi hedefini geri okur', () => {
+    const r = axiReply('simplify', { ...ctx, goal: 'Sabahları kendime zaman ayırmak' });
+    expect(r.lines[0]).toMatch(/Sabahları/);
+    expect(axiIntent('hedefimi sadeleştir')).toBe('simplify');
+  });
+  it('beş hızlı konu tanımlı', () => {
+    expect(QUICK.map((q) => q.key)).toEqual(['plan', 'week', 'motiv', 'update', 'simplify']);
   });
 });

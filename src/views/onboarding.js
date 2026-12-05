@@ -12,7 +12,8 @@ import { makeScene } from '../app/app.js';
 import { store } from '../app/store.js';
 import { IMG, characterSrc } from '../ui/character.js';
 import { DISCLAIMERS, NEEDS } from '../content/strings.js';
-import { helix, neural } from '../ui/visuals.js';
+import { neural } from '../ui/visuals.js';
+import { ART, withArt } from '../ui/art.js';
 
 export const GOALS = [
   ['sakin', 'Daha sakin'], ['enerji', 'Daha enerjik'], ['odak', 'Daha odaklı'],
@@ -107,14 +108,14 @@ export function onboardingView({ app, navigate }) {
     field.classList.toggle('aligned', !!aligned);
   }
 
-  function introShell(kicker, title, sub, next, nextLabel = 'Devam') {
+  function introShell(kicker, title, sub, next, art) {
     rail.hidden = true; stepLabel.hidden = true;
-    const box = el('section', 'onb-intro');
+    const box = withArt(el('section', 'onb-intro'), art);
     const skip = btn('onb-skip', 'Atla', () => stepNeed());
     const tx = el('div', 'onb-intro-tx');
     tx.append(el('span', 'ax-kicker', kicker), el('h1', 'onb-intro-title', title), el('p', '', sub));
     box.append(skip, field, tx);
-    const go = btn('btn btn-primary btn-block', nextLabel, next);
+    const go = btn('btn btn-primary btn-block', 'Devam', next);
     swap(box, go);
   }
 
@@ -122,12 +123,12 @@ export function onboardingView({ app, navigate }) {
     field.classList.add('instant');
     requestAnimationFrame(() => requestAnimationFrame(() => field.classList.remove('instant')));
     introShell('AXIOM RESET', 'Hayatın dağılmış olabilir.',
-      'Odak dağınık, rutin düzensiz, enerji günün ortasında bitiyor. Hedefin var; sistemin yok.', intro2);
+      'Odak dağınık, rutin düzensiz, enerji günün ortasında bitiyor. Hedefin var; sistemin yok.', intro2, ART.onb1);
     placeDots(false);
   }
   function intro2() {
     introShell('KIRILMA', 'Reset mümkün.',
-      'Büyük kararlar değil; küçük, doğru ve sürdürülebilir adımlar. İlerlemen her gün görünür olur.', intro3);
+      'Büyük kararlar değil; küçük, doğru ve sürdürülebilir adımlar. İlerlemen her gün görünür olur.', intro3, ART.onb2);
     placeDots(false);
     requestAnimationFrame(() => requestAnimationFrame(() => placeDots(true)));
   }
@@ -145,7 +146,8 @@ export function onboardingView({ app, navigate }) {
       grid.append(c);
     });
     const go = btn('btn btn-primary btn-block', 'Sistemimi kur', () => stepNeed());
-    swap(btn('onb-skip light', 'Atla', () => stepNeed()), h, p, grid, go);
+    const banner = withArt(el('div', 'onb-banner'), ART.onb3, 'center 42%');
+    swap(btn('onb-skip light', 'Atla', () => stepNeed()), banner, h, p, grid, go);
   }
 
   /* 1 — Durum */
@@ -211,11 +213,9 @@ export function onboardingView({ app, navigate }) {
   /* 4 — Başla: ad + karakter + AXI */
   function stepStart() {
     setP(4, 'Başla');
-    const hero = el('div', 'onb-hero');
-    const hx = helix({ height: 130, intensity: 0.55 });
-    cleanups.push(hx.destroy);
+    const hero = withArt(el('div', 'onb-hero'), ART.onb4, 'center 22%');
     const net = neural({ size: 120, label: 'AXI — sembolik nöral ağ' });
-    hero.append(hx.el, net.el);
+    hero.append(net.el);
     const h = el('h1', 'onb-title', 'AXI ile başla');
     const p = el('p', 'onb-sub', 'AXI rehber modda gününü planlamana ve haftanı okumana yardım eder. Adın planının kapağına yazılır.');
 

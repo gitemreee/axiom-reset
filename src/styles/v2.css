@@ -253,8 +253,9 @@
   background:radial-gradient(90% 70% at 50% 45%,#1f5a43 0%,#123226 55%,#0b1d16 100%);color:#F4F7F2;
   animation:ax-fade .5s ease-out both;transition:opacity .5s ease,transform .5s ease}
 .ax-splash.out{opacity:0;transform:scale(1.03);pointer-events:none}
-.ax-splash .ax-neural{--ax-g1:#DCEEE2;--ax-mint:#84D3A1;filter:drop-shadow(0 0 18px rgba(132,211,161,.55));
-  animation:ax-pop 1.1s var(--ax-ease-out) both}
+.ax-splash.ax-art{place-content:end center;padding-bottom:max(14dvh,96px);background:#0b1d16}
+.ax-splash.ax-art::before{animation:ax-art-zoom 2.4s ease-out both}
+@keyframes ax-art-zoom{from{opacity:0;transform:scale(1.1)}25%{opacity:1}to{opacity:1;transform:scale(1.02)}}
 .ax-splash-word{display:flex;gap:.32em;font:700 34px/1 var(--font-head);letter-spacing:.06em}
 .ax-splash-word span{animation:ax-rise .7s var(--ax-ease-out) both;animation-delay:calc(.55s + var(--i) * 90ms)}
 .ax-splash-tag{font-size:14px;color:#A7C8B1;animation:ax-fade .8s ease-out 1.1s both}
@@ -286,6 +287,21 @@
 body[data-no-fx] .onb-dot,body[data-no-fx] .onb-field-path,body[data-no-fx] .onb-pillar{animation:none!important;transition:none!important}
 .onb-field.instant .onb-dot{transition:none!important}
 .onb-chips.left{justify-content:flex-start;gap:6px}
+/* ---------- marka görselleri (Higgsfield) ---------- */
+.ax-art{isolation:isolate;overflow:hidden}
+.ax-art::before,.ax-art::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none}
+.ax-art::before{background:var(--art) var(--art-pos,center)/cover no-repeat;animation:ax-art-in 1.1s var(--ax-ease-out) both}
+.ax-art::after{background:linear-gradient(180deg,rgba(11,29,22,.1) 0%,rgba(11,29,22,0) 30%,rgba(11,29,22,.55) 66%,rgba(11,29,22,.92) 100%)}
+@keyframes ax-art-in{from{opacity:0;transform:scale(1.06)}to{opacity:1;transform:none}}
+.onb-banner{position:relative;height:150px;border-radius:24px;box-shadow:0 14px 30px rgba(15,23,19,.18)}
+.onb-banner::after{background:linear-gradient(180deg,rgba(11,29,22,0) 55%,rgba(11,29,22,.35))}
+.onb-hero.ax-art{height:170px}
+.onb-hero.ax-art::after{background:radial-gradient(60% 60% at 50% 45%,rgba(11,29,22,.45),rgba(11,29,22,.1))}
+.pw-hero.ax-art{min-height:380px;align-content:start;padding-top:34px}
+.pw-hero.ax-art::after{background:linear-gradient(180deg,rgba(11,29,22,.6) 0%,rgba(11,29,22,.2) 50%,rgba(11,29,22,.05) 80%,rgba(11,29,22,.3) 100%)}
+.pw-hero-note{position:absolute;right:14px;bottom:10px;font-size:11px;color:rgba(220,238,226,.7)}
+@media (prefers-reduced-motion: reduce){.ax-art::before{animation:none!important}}
+body[data-no-fx] .ax-art::before{animation:none!important}
 .ax-goals .ax-body{margin:-4px 0 10px;color:var(--ink)}
 /* ---------- hareketsiz mod ---------- */
 @media (prefers-reduced-motion: reduce){

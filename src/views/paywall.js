@@ -9,7 +9,8 @@
 import { el, btn, icon, toast } from '../ui/dom.js';
 import { makeScene } from '../app/app.js';
 import { store } from '../app/store.js';
-import { helix, neural } from '../ui/visuals.js';
+import { neural } from '../ui/visuals.js';
+import { ART, withArt } from '../ui/art.js';
 import {
   PLANS, isPremium, grantPreview, clearPremium, restorePurchases, paywallBackPath, PREVIEW_UNLOCK
 } from '../logic/premium.js';
@@ -72,12 +73,10 @@ export function paywallView({ app, navigate }) {
 
   /* Başlık */
   const [h1txt, subtxt] = HEADS[src] || HEADS.ayarlar;
-  const head = el('section', 'pw-hero');
-  const hx = helix({ height: 220, intensity: 0.7, label: 'Soyut DNA sarmalı — sembolik görsel' });
-  const net = neural({ size: 120 });
+  const head = withArt(el('section', 'pw-hero'), ART.paywall, 'center 70%');
   const tx = el('div', 'pw-hero-tx');
   tx.append(el('span', 'ax-kicker', 'AXIOM+'), el('h1', 'ax-hero', h1txt), el('p', '', subtxt));
-  head.append(hx.el, net.el, tx);
+  head.append(tx, el('span', 'pw-hero-note', 'Sembolik görsel'));
   stack.append(head);
 
   /* Kazanımlar */
@@ -152,7 +151,7 @@ export function paywallView({ app, navigate }) {
   stack.append(legal);
 
   /* Önizleme kilidi — yalnız önizleme kanalında; mağaza derlemesinde hiç oluşmaz */
-  if (!PREVIEW_UNLOCK) return () => hx.destroy();
+  if (!PREVIEW_UNLOCK) return null;
   preview = el('article', 'card dim pw-preview');
   preview.append(el('div', 'eyebrow', 'ÖNİZLEME SÜRÜMÜ'),
     el('p', 'small', 'Ödeme altyapısı (Google Play) Android paketiyle bağlanacak. Bu önizlemede AXIOM+’yı ücretsiz açıp tüm akışı deneyebilirsin; gerçek sürümde bu kart olmayacak.'),
@@ -163,5 +162,5 @@ export function paywallView({ app, navigate }) {
     }));
   stack.append(preview);
 
-  return () => hx.destroy();
+  return null;
 }

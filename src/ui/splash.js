@@ -1,9 +1,9 @@
 /**
  * Marka açılışı (splash) — 2.2 sn, oturum başına bir kez.
- * Koyu orman zemin → nöral düğümler yanar → AXIOM harfleri belirir → zemin açılır.
+ * Higgsfield sarmal görseli yavaşça yaklaşır → AXIOM harfleri belirir → zemin açılır.
  * Dokununca geçer. Reduced-motion / no-fx ve açılış sayfasında gösterilmez.
  */
-import { neural } from './visuals.js';
+import { ART, withArt } from './art.js';
 
 const KEY = 'axiom.splash.seen';
 
@@ -18,10 +18,9 @@ export function showSplash({ onboarded }) {
   if (!shouldShowSplash({ onboarded, reduced, seen })) return;
   try { sessionStorage.setItem(KEY, '1'); } catch { /* sessiz */ }
 
-  const wrap = document.createElement('div');
-  wrap.className = 'ax-splash';
+  const wrap = withArt(document.createElement('div'), ART.splash, 'center 46%');
+  wrap.classList.add('ax-splash');
   wrap.setAttribute('aria-hidden', 'true');
-  const net = neural({ size: 132, label: '' });
   const word = document.createElement('div');
   word.className = 'ax-splash-word';
   [...'AXIOM'].forEach((ch, i) => {
@@ -33,7 +32,7 @@ export function showSplash({ onboarded }) {
   const tag = document.createElement('p');
   tag.className = 'ax-splash-tag';
   tag.textContent = 'Zihnini, alışkanlıklarını ve yönünü yeniden kur.';
-  wrap.append(net.el, word, tag);
+  wrap.append(word, tag);
   document.body.append(wrap);
 
   let done = false;
@@ -44,6 +43,5 @@ export function showSplash({ onboarded }) {
     setTimeout(() => wrap.remove(), 520);
   };
   wrap.addEventListener('click', close);
-  setTimeout(() => net.glow(), 900);
   setTimeout(close, 2300);
 }

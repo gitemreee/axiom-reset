@@ -3,6 +3,7 @@ import { el, btn, icon } from '../ui/dom.js';
 import { mountAxiBubble } from '../ui/axibubble.js';
 import { logoMark } from '../ui/logo.js';
 import { store } from './store.js';
+import { applyTheme } from './theme.js';
 
 const routes = new Map();
 let currentCleanup = null;
@@ -82,6 +83,7 @@ function renderRoute() {
 
 export function boot(defaultPath) {
   if (store.ui.reducedFx) document.body.dataset.noFx = '1';
+  applyTheme(store.ui.theme);
   // Atla bağlantısı hash router'ı bozmadan içeriğe odaklanır (K3)
   document.querySelector('.skip-link')?.addEventListener('click', (e) => {
     e.preventDefault();

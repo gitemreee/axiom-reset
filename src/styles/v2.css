@@ -269,3 +269,47 @@ body[data-no-fx] .ax-jr-you-halo,body[data-no-fx] .ax-nn,body[data-no-fx] .ax-tr
 .pw-hero p{color:#C9D8CF;font-size:15px;line-height:1.55;max-width:400px}
 .pw-gains .gain-row .ic{background:var(--g-100);color:var(--g-800)}
 .pw-status .ax-neural{margin:0 auto}
+
+/* ---------- koyu tema (brif §4.1) — yalnız semantik token'lar ---------- */
+.ax-seg-3{grid-template-columns:repeat(3,1fr);min-width:220px}
+.ax-seg-3 button{min-height:36px;font-size:13px}
+html[data-theme=dark]{
+  color-scheme:dark;
+  --bg:#0F1713; --paper:#16211C; --surface:#16211C; --surface-2:#1C2A23; --tint:#1F3A2D;
+  --ink:#F4F7F2; --ink-soft:#A9B8AF; --line:#26352D;
+  --g-50:#17271F; --g-100:#1F3A2D; --g-300:#3F6B53; --g-500:#59B07E; --g-700:#59B07E; --g-800:#84D3A1; --g-900:#B8E6C8;
+  --violet:#59B07E; --violet-soft:#84D3A1; --sage:#59B07E; --sage-soft:#3F6B53; --glow:#1F3A2D;
+  --o-100:#2A2716; --o-300:#5C5430; --o-500:#BFAE63; --o-700:#E3D48F;
+  --ax-g1:#59B07E; --ax-g2:#84D3A1; --ax-glow:rgba(132,211,161,.22);
+  --shadow-card:0 1px 2px rgba(0,0,0,.35),0 8px 24px rgba(0,0,0,.25);
+  --shadow-card-lift:0 2px 4px rgba(0,0,0,.4),0 14px 34px rgba(0,0,0,.3);
+}
+html[data-theme=dark] .topbar,html[data-theme=dark] .scene.light .topbar{background:rgba(15,23,19,.86)}
+html[data-theme=dark] .navbar{background:rgba(15,23,19,.92)}
+html[data-theme=dark] .btn{background:#59B07E;color:#0F1713;box-shadow:0 8px 20px rgba(0,0,0,.3)}
+html[data-theme=dark] .btn:hover{background:#84D3A1}
+html[data-theme=dark] .btn.ghost{background:var(--surface);color:var(--ink)}
+html[data-theme=dark] .btn.quiet{background:none;color:var(--ink-soft)}
+html[data-theme=dark] .btn.sage{background:var(--g-100);color:var(--g-800)}
+html[data-theme=dark] .ax-card,html[data-theme=dark] .ax-stat,html[data-theme=dark] .ax-ins-card{box-shadow:none}
+html[data-theme=dark] .ax-msg.me,html[data-theme=dark] .ax-send,
+html[data-theme=dark] .ax-qchip[aria-pressed=true]{background:#59B07E;border-color:#59B07E;color:#0F1713}
+html[data-theme=dark] .ax-status,html[data-theme=dark] .pw-hero,html[data-theme=dark] .onb-hero,
+html[data-theme=dark] .ax-ins-card.lead{background:radial-gradient(120% 90% at 100% 0%,#1f4d3a 0%,#143327 55%,#0d2219 100%);box-shadow:0 0 0 1px #26352D}
+html[data-theme=dark] .ax-locked{background:linear-gradient(160deg,#17271F,var(--surface) 60%)}
+html[data-theme=dark] img{mix-blend-mode:normal}
+/* açılış sayfası her zaman açık kalır */
+html[data-theme=dark] .scene:has(> .lp){
+  color-scheme:light;
+  --bg:#F6F8F4; --paper:#fff; --surface:#fff; --surface-2:#F0F3EF; --tint:#DCEEE2;
+  --ink:#17211C; --ink-soft:#5D6A63; --line:#E4E9E3;
+  --g-50:#EEF5F0; --g-100:#DCEEE2; --g-300:#A7C8B1; --g-500:#3E9B6A; --g-700:#2B7A57; --g-800:#225F48; --g-900:#1D4E3B;
+  --violet:#2B7A57; --violet-soft:#3E9B6A; --sage:#3E9B6A; --sage-soft:#A7C8B1;
+  --ax-g1:#2B7A57; --ax-g2:#3E9B6A; --ax-glow:rgba(62,155,106,.35);
+  color:var(--ink);
+}
+html[data-theme=dark] .scene:has(> .lp) .btn{background:#2B7A57;color:#fff}
+html[data-theme=dark] .scene:has(> .lp) .topbar{background:rgba(255,255,255,.88)}
+html[data-theme=dark] input,html[data-theme=dark] textarea,html[data-theme=dark] select{background:var(--surface-2);color:var(--ink);border-color:var(--line)}
+html[data-theme=dark] .scene:has(> .lp) input{background:#fff;color:#17211C}
+html[data-theme=dark] .ax-composer input{background:none;border:0}

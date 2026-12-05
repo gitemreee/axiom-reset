@@ -3,7 +3,7 @@
  * İçerik buildPlan90 ile cevaplardan deterministik üretilir; "Planımı yazdır"
  * print stiliyle PDF verir. Sarmal/alan/kod benzetmedir; dürüstlük notu plandadır.
  */
-import { el, btn, toast } from '../ui/dom.js';
+import { el, btn, toast, icon } from '../ui/dom.js';
 import { makeScene, buildTopbar } from '../app/app.js';
 import { store } from '../app/store.js';
 import { buildPlan90 } from '../logic/plan90.js';
@@ -176,7 +176,7 @@ export function planView({ app, navigate }) {
     ];
     for (const [t, d] of titles) {
       const row = el('div', 'pw-lockrow');
-      row.append(el('span', 'pw-lockic', '🔒'));
+      const lk = el('span', 'pw-lockic'); lk.append(icon('lock', 14)); row.append(lk);
       const tx = el('div');
       tx.append(el('strong', '', t));
       if (d) tx.append(el('small', 'pw-blur', d));

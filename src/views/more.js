@@ -5,6 +5,7 @@
 import { el, btn, icon, toast } from '../ui/dom.js';
 import { makeScene, buildTopbar } from '../app/app.js';
 import { store } from '../app/store.js';
+import { applyTheme } from '../app/theme.js';
 import { exportEnvelope, parseImportFile } from '../state/storage.js';
 import { detectAndMigrate, describeImport } from '../state/migrate.js';
 import { localDay } from '../logic/journey.js';
@@ -70,6 +71,24 @@ export function moreView({ app, navigate }) {
   });
   fxRow.append(fx);
 
+  /* Tema — Açık / Koyu / Sistem */
+  const thRow = el('div', 'row between');
+  thRow.style.marginTop = '12px';
+  thRow.append(el('span', 'small', 'Tema'));
+  const th = el('div', 'ax-seg ax-seg-3');
+  th.setAttribute('role', 'radiogroup');
+  th.setAttribute('aria-label', 'Tema');
+  const curTheme = store.ui.theme || 'light';
+  for (const [k, label] of [['light', 'Açık'], ['dark', 'Koyu'], ['system', 'Sistem']]) {
+    const b = btn('', label, () => {
+      store.setUi({ theme: k });
+      applyTheme(k);
+      for (const x of th.children) x.setAttribute('aria-pressed', String(x === b));
+    }, { role: 'radio', 'aria-pressed': String(curTheme === k) });
+    th.append(b);
+  }
+  thRow.append(th);
+
   /* Gunluk hatirlatma — Android'de yerel bildirim; web'de bilgilendirir */
   const remRow = el('label', 'row between');
   remRow.style.marginTop = '12px';
@@ -89,7 +108,7 @@ export function moreView({ app, navigate }) {
     else toast('Hatırlatma kurulamadı.');
   });
   remRow.append(rem);
-  set.append(fxRow, remRow, el('p', 'small muted', DISCLAIMERS.general));
+  set.append(thRow, fxRow, remRow, el('p', 'small muted', DISCLAIMERS.general));
   set.lastChild.style.marginTop = '12px';
   const legalRow = el('p', 'small legal-inline');
   const lp = el('a', '', 'Gizlilik Politikası'); lp.href = '#/gizlilik';
